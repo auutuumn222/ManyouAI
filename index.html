@@ -457,6 +457,9 @@ body.playing {padding:0;background:white}
   .companion .tag {font-size:11px;padding:3px 6px;gap:3px}
   .guide-face {width:65px}
 }
+.deferred .disc {background:linear-gradient(#b4a3ff,#8264df);box-shadow:inset 0 4px #ddceff,0 9px #6546c4,0 13px #5338a6,0 16px 0 4px #4886325e;color:#fff;font-size:calc(var(--disc)*.25);font-weight:850}
+.outline small+svg {margin-left:0}
+.outline span+small {color:#7557c1;margin-left:auto}
 </style>
   <style>
 .library {
@@ -779,6 +782,21 @@ body.playing {padding:0;background:white}
   .story-nav {margin-top:4px}
   .prior {min-width:35px}
   .forward,.paths button {font-size:13px;padding:6px 14px;min-height:33px}
+}
+
+/* The last line waits for a deliberate choice, including in automatic mode. */
+.quiz-choice {gap:14px}
+.defer-quiz {background:#fff;color:#4660a3;border:1px solid #a5b7e4;padding:10px 24px;border-radius:28px;min-height:48px;font-size:17px}
+.defer-quiz:hover {background:#edf2ff}
+@media(max-width:680px), (max-height:580px) {
+  .story-nav:has(.quiz-choice) .prior {min-width:30px}
+  .story-nav:has(.quiz-choice) .prior span {display:none}
+  .quiz-choice {gap:8px}
+  .quiz-choice button {font-size:15px;min-height:40px;padding:8px 14px;white-space:nowrap;letter-spacing:0}
+  .quiz-choice .forward {gap:2px}
+}
+@media(max-width:360px), (max-height:360px) {
+  .quiz-choice button {font-size:14px;min-height:35px;padding:6px 10px}
 }
 </style>
   
@@ -1590,11 +1608,11 @@ function bestStreak() {
 function trophyPage() {
   const days = Object.values(state.days);
   const badges = [
-    ['map', '启程', '通过第 1 关', state.completed, 1],
+    ['map', '启程', '累计通过 1 关', state.completed, 1],
     ['target', '百发百中', '全对完成一次学习', state.perfect, 1],
     ['bolt', '能量满满', '累计获得 100 点经验', state.xp, 100],
     ['chest', '寻宝达人', '领取一次每日宝箱', days.filter(d=>d.claimed).length, 1],
-    ['book', '渐入佳境', '通过第 5 关', state.completed, 5],
+    ['book', '渐入佳境', '累计通过 5 关', state.completed, 5],
     ['fire', '火力全开', '连续学习 3 天', bestStreak(), 3],
     ['bulb', '举一反三', '在错题重练中订正 3 题', state.reviews, 3],
     ['gym', '勤学不辍', '累计学习 15 次', days.reduce((sum,d)=>sum+d.sessions,0), 15],
@@ -1637,7 +1655,7 @@ const episodes=[
       '预测头根据上文给下一块打分。比如选了「图书」，就把它接回去，再猜「馆」。一直这样接下去，就能写出整封信。'
     ],
     charts:[['一句话里的 Token','放学','后','，','一起','去'],['嵌入层','文本片段','编号','向量'],['接着写下去','一起去','图书','馆']],
-    bye:'还有件事。刚才的纸条，背面有五道练习。写完给我看一下？我去门口等你。',
+    bye:'还有件事。刚才的纸条，背面有五道练习。想现在做，还是先收进书包？我都等你。',
     end:'组队申请交好啦。我在你的名字旁边，写上了我的。'
   },
   {
@@ -1709,7 +1727,7 @@ const episodes=[
       '预训练时，读到「樱花」，就用原文中紧接着的 Token 核对预测。资料得先去重、过滤，再搭配不同来源。'
     ],
     charts:[['位置两两比较','4² = 16','8² = 64'],['FlashAttention','读小块','更新','下一块'],['整理训练资料','去重','过滤','搭配来源']],
-    bye:'进度条动了！赶得上末班校车。先做完这页，我陪你一起走。',
+    bye:'进度条动了！赶得上末班校车。这页练习可以留到明天，我陪你一起走。',
     end:'车上还剩两个空位。嗯，刚好挨着。'
   },
   {
@@ -1799,7 +1817,7 @@ const episodes=[
       '发布前要过滤训练数据，上线后也要持续测试。既要检查危险请求有没有被放行，也要看正常请求有没有被误拒。'
     ],
     charts:[['核实信息','模型回信','原始公告'],['多次比较','发现分歧','核对来源'],['两类错误','放行危险请求','误拒正常请求']],
-    bye:'最后一轮检查就交给你啦。等你写完，我有一封没让 AI 碰过的信，想亲自交给你。',
+    bye:'最后一页练习，想做的时候再做就好。我有一封没让 AI 碰过的信，想亲自交给你。',
     end:'现在，翻过邀请函吧。'
   }
 ];
@@ -1871,11 +1889,11 @@ function petals() {
 }
 function currentEpisode() {
   const missing=episodes.findIndex((_,i)=>!Number.isInteger(state.memories[i]));
-  return missing<0?9:Math.min(missing,state.completed);
+  return missing<0?9:Math.min(missing,frontier());
 }
 function titlePage() {
   const index=currentEpisode();
-  const complete=state.completed===10 && episodes.every((_,i)=>Number.isInteger(state.memories[i]));
+  const complete=frontier()===episodes.length && episodes.every((_,i)=>Number.isInteger(state.memories[i]));
   const active=state.reading[index] || Number.isInteger(state.memories[0]);
   document.title='我的 AI 同桌 · 漫游AI';
   document.body.classList.add('playing');
@@ -1909,9 +1927,9 @@ function journal() {
     <div class="mail">${letters.map(([need,title,body])=>count>=need?
       `<details><summary>${art('guide')}${title}${art('down')}</summary><p>${body}</p></details>`:
       `<div>${art('lock')}${title}<small>默契 ${need} 解锁</small></div>`).join('')}</div>
-    ${state.completed===10?button('ending','翻开邀请函 · 结局') : ''}
+    ${frontier()===episodes.length?button('ending','翻开邀请函 · 结局') : ''}
     <h3 class="log-title">放学后的回忆</h3>
-    <div class="outline log">${episodes.slice(0,state.completed+1).map((ep,i)=>{
+    <div class="outline log">${episodes.slice(0,frontier()+1).map((ep,i)=>{
       const picked=state.memories[i];
       return `<button class="row" data-act="replay" data-id="${i}"><b>${pad(i+1)}</b><span>${ep.title}
         <small>${Number.isInteger(picked)?'你说「'+ep.routes[picked][0]+'」':lessons[i].title}</small></span>${art('right')}</button>`;
@@ -1930,7 +1948,7 @@ function ending() {
 }
 
 function openLevel(index) {
-  if(index>state.completed || state.saved?.index===index) return start('level',index);
+  if(index>frontier() || deferred(index) || savedQuiz(index)) return start('level',index);
   openStory(index,false);
 }
 function openStory(index,replay) {
@@ -1941,20 +1959,25 @@ function openStory(index,replay) {
   document.title=episodes[index].title+' · 我的 AI 同桌';
   drawScene();
 }
-function closeStory(begin=false) {
+function closeStory(begin=false,skipQuiz=false) {
   const {index,replay}=story;
   stopPlayback();
   autoRead=false;
   story=null;
   if(session) {stopMusic();return drawQuiz();}
-  if(begin && !replay && page==='title' && index<state.completed) {
+  if(begin && !replay && skipQuiz) {
+    if(index===frontier()) {
+      state.deferred[index]=state.saved;
+      state.saved=null;
+      save();
+    }
     if(index===9) {navigate('title');return ending();}
     return openStory(index+1,false);
   }
   if(!begin || replay || !state.hearts) navigate(page,index);
   if(begin && !replay) start('level',index);
 }
-function moveStory(direction,route) {
+function moveStory(direction,route,skipQuiz=false) {
   const {index,step}=story;
   if(direction>0 && route===undefined && typing) return finishTyping();
   if(step===2 && direction>0 && route===undefined) return;
@@ -1963,8 +1986,8 @@ function moveStory(direction,route) {
     state.memories[index]=story.route;
     delete state.reading[index];
     save();
-    closeStory(true);
-    if(first) toast('与小澜的默契 +1'+(letters.some(([n])=>n===bond())?'　收到一张新纸条！':''));
+    closeStory(true,skipQuiz);
+    if(first && !skipQuiz) toast('与小澜的默契 +1'+(letters.some(([n])=>n===bond())?'　收到一张新纸条！':''));
     return;
   }
   if(route!==undefined) story.route=route;
@@ -2058,8 +2081,9 @@ function drawScene() {
   const line=lines()[step];
   const oldActor=document.querySelector('.deck .actor');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const returning=Number.isInteger(state.memories[index]) || index<state.completed;
-  const next=step<7?'继续':session?'返回答题':replay?'结束回顾':page==='title'&&index<state.completed?(index===9?'拆开回信':'下一话'):'开始答题';
+  const returning=Number.isInteger(state.memories[index]) || index<frontier();
+  const quizChoice=step===7 && !replay && !session;
+  const next=step<7?'继续':session?'返回答题':replay?'结束回顾':'开始答题';
   if(step===2 || step===7) autoRead=false;
   app.innerHTML=`<main class="novel room-${place} ${step>=4&&step<=6?'explaining':''}">
     ${place===0||place===3?petals():''}
@@ -2068,7 +2092,7 @@ function drawScene() {
         <button class="story-round" data-act="storyExit" aria-label="${session?'返回答题':'退出剧情'}">${art('back')}</button>
         <div class="location"><small>${ep.date}　${locations[place]}</small><h1>第 ${pad(index+1)} 话　${ep.title}</h1></div>
         ${musicButton()}
-        ${returning&&!replay?`<button class="story-skip row" data-act="storySkip">跳过${art('right')}</button>`:''}
+        ${returning&&!replay&&step!==7?`<button class="story-skip row" data-act="storySkip">跳过剧情${art('right')}</button>`:''}
       </header>
       <div class="deck">
         ${sprite(pose,'actor')}
@@ -2084,7 +2108,10 @@ function drawScene() {
         <p tabindex="-1" aria-label="${line}"></p>
         <div class="story-nav row">
           <button class="prior row" data-act="prior" ${step?'':'disabled'} aria-label="上一句">${art('back')}<span>上一句</span></button>
-          ${step===2?`<div class="paths">${ep.routes.map(([title],i)=>`<button data-act="route" data-id="${i}">${title}</button>`).join('')}</div>`:
+          ${quizChoice?`<div class="quiz-choice row">
+            <button class="defer-quiz" data-act="skipQuiz">跳过答题</button>
+            <button class="forward row" data-act="forward">开始答题${art('right')}</button>
+          </div>`:step===2?`<div class="paths">${ep.routes.map(([title],i)=>`<button data-act="route" data-id="${i}">${title}</button>`).join('')}</div>`:
             `<div class="story-dots">${Array.from({length:8},(_,i)=>`<i class="${i===step?'current-line':i<step?'read':''}"></i>`).join('')}</div>
             <button class="forward row" data-act="forward">${next}${art('right')}</button>`}
         </div>
@@ -2101,11 +2128,11 @@ function drawScene() {
     document.querySelector('.instrument')?.animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:250,easing:'ease-out'});
   }
   node.focus({preventScroll:true});
-  if(step!==2) {
+  if(!quizChoice && step!==2) {
     node.onclick=()=>moveStory(1);
     document.querySelector('.deck').onclick=()=>moveStory(1);
   }
-  if(reduced || step===2) node.textContent=line;
+  if(reduced || step===2 || quizChoice) node.textContent=line;
   else {
     // Keep the full line's height while characters are being revealed.
     node.textContent=line;
@@ -2130,6 +2157,7 @@ const storyActions={
     openStory(i,false);
   },
   replay:id=>openStory(+id,true),
+  skipQuiz:()=>moveStory(1,undefined,true),
   prior:()=>moveStory(-1),forward:()=>moveStory(1),route:id=>moveStory(1,+id),
   storyExit:()=>closeStory(),storySkip:()=>closeStory(true),log:openLog,
   auto:()=>{
@@ -2150,6 +2178,11 @@ document.addEventListener('keydown',event=>{
   if(key==='ArrowLeft') action='prior';
   if(key==='ArrowRight' || (['Enter',' '].includes(key)&&!event.target.closest('button'))) action='forward';
   if(story.step===2 && ['1','2'].includes(key)) action='route';
+  if(story.step===7 && !story.replay && !session) {
+    if(action==='forward') return;
+    if(key==='1') action='skipQuiz';
+    if(key==='2') action='forward';
+  }
   if(action) {
     event.preventDefault();
     storyActions[action](Number(key)-1);
@@ -2194,7 +2227,7 @@ const tips = [
 
 function loadState() {
   const fresh = {completed:0, xp:0, gems:0, hearts:5, recovery:0, errors:[], days:{},
-    perfect:0, reviews:0, sound:true, saved:null, edition:"campus", reading:{}, memories:{}};
+    perfect:0, reviews:0, sound:true, saved:null, deferred:{}, edition:"campus", reading:{}, memories:{}};
   try {
     const previous=JSON.parse(localStorage.getItem(storageKey));
     if(previous && previous.edition!=='campus') {
@@ -2207,6 +2240,16 @@ function loadState() {
   catch { return fresh; }
 }
 let state = loadState();
+// Every earlier level is either cleared or postponed. A postponed level keeps
+// its own attempt, so making it up never overwrites the current quiz.
+const frontier = () => state.completed + Object.keys(state.deferred).length;
+const deferred = index => Object.hasOwn(state.deferred,index);
+const cleared = index => index < frontier() && !deferred(index);
+const savedQuiz = index => deferred(index) ? state.deferred[index] :
+  state.saved?.index===index ? state.saved : null;
+const mapFocus = () => frontier()<lessons.length ? frontier() :
+  Number(Object.keys(state.deferred)[0] ?? lessons.length-1);
+
 let page = 'map';
 let tipIndex = 0;
 let activeDay = dayKey();
@@ -2234,7 +2277,8 @@ function sprite(pose=0, cls='') {
   return `<span class="sprite pose-${pose} ${cls}" aria-hidden="true"></span>`;
 }
 function mapGuide() {
-  const spot=state.completed<3?0:state.completed<5?1:state.completed<7?2:3;
+  const focus=mapFocus();
+  const spot=focus<3?0:focus<5?1:focus<7?2:3;
   return `<button class="companion spot-${spot}" data-act="journal" aria-label="同桌手记，默契 ${bond()}">
     ${sprite(0)}${art('spark','shine s1')}${art('spark','shine s2')}
     <span class="tag row">${art('guide')}同桌手记</span></button>`;
@@ -2300,7 +2344,7 @@ function trail() {
     return `M ${prev} ${i*100} C ${prev+delta*.02} ${i*100+65} ${x-delta*.03} ${i*100+26} ${x} ${i*100+100}`;
   });
   return `<svg class="trail" viewBox="0 0 100 ${segments.length*100}" preserveAspectRatio="none" aria-hidden="true">
-    ${segments.map((d,i)=>`<path d="${d}" class="${state.completed>i?'passed':''}" vector-effect="non-scaling-stroke"/>`).join('')}
+    ${segments.map((d,i)=>`<path d="${d}" class="${cleared(i)?'passed':''}" vector-effect="non-scaling-stroke"/>`).join('')}
   </svg>`;
 }
 function scenery() {
@@ -2322,15 +2366,14 @@ function scenery() {
   return `<div class="scenery" aria-hidden="true">${clouds}${decor}${stars.map(([x,y],i)=>item('spark',x,y,i%2?2.5:1.7)).join('')}</div>`;
 }
 function stageButton(lesson,i) {
-  const passed = i<state.completed;
-  const current = i===state.completed;
-  const saved = state.saved?.index===i || state.reading[i]?.step>0;
-  const action = saved?'继续学习':current?'开始学习':passed?'再练一次':'尚未解锁';
-  const skin = current?'current':passed?'passed':'locked';
+  const passed=cleared(i), current=i===frontier(), postponed=deferred(i);
+  const saved=savedQuiz(i) || state.reading[i]?.step>0;
+  const action=postponed?'补答':saved?'继续学习':current?'开始学习':passed?'再练一次':'尚未解锁';
+  const skin=current?'current':postponed?'deferred':passed?'passed':'locked';
   return `<button id="level-${i}" class="landing ${skin}" data-act="level" data-id="${i}" style="--i:${i};--x:${islands[i]}%"
       aria-label="第 ${i+1} 关 ${lesson.title}，${action}">
     ${art('island','island')}
-    <span class="disc">${art(current?'star':passed?'check':'lock')}</span>
+    <span class="disc">${postponed?'补答':art(current?'star':passed?'check':'lock')}</span>
     ${current?`<span class="pointer">${action}</span>${art('spark','shine s1')}${art('spark','shine s2')}`:''}
     <span class="lesson-label">${lesson.title}</span>
   </button>`;
@@ -2382,10 +2425,10 @@ function popup(title, content, wide=false) {
 }
 function chapterGuide() {
   popup('第一章 · LLM 架构与优化方法',`
-    <p>先和同桌小澜聊一聊，跟她一起探索大语言模型从读入文字到生成回答的过程。每关 5 道题，全部答对后解锁下一关。</p>
+    <p>先和同桌小澜聊一聊，跟她一起探索大语言模型从读入文字到生成回答的过程。每关 5 道题，也可以跳过答题直接看下一话。点地图上的「补答」即可回来练习，答完才计入通关进度。</p>
     <div class="progress-title row">本章进度 <b>${state.completed} / ${lessons.length} 关</b></div>${bar(state.completed,lessons.length)}
     <div class="outline">${lessons.map((l,i)=>`<button class="row" data-act="notes" data-id="${i}">
-      <b>${pad(i+1)}</b><span>${l.title}</span>${art(i<state.completed?'check':i===state.completed?'star':'lock')}${art('right')}</button>`).join('')}</div>
+      <b>${pad(i+1)}</b><span>${l.title}</span>${deferred(i)?'<small>待补答</small>':art(cleared(i)?'check':i===frontier()?'star':'lock')}${art('right')}</button>`).join('')}</div>
     <p class="source">内容改编自 Haggai Roitman《智能体 AI 漫游指南：从基础到系统》第一章，第 39–106 页。</p>
   `,true);
 }
@@ -2393,10 +2436,10 @@ function lessonNotes(index) {
   const lesson = lessons[index];
   popup(lesson.title, `<p class="source">《智能体 AI 漫游指南》 ${lesson.source}</p>
     <ol class="notes">${lesson.notes.map(note=>`<li>${note}</li>`).join('')}</ol>
-    ${session || index<=state.completed?button('replay','回顾小澜的讲解',index,'secondary'):''}
-    ${session ? button('close','返回答题') : index<=state.completed?
-      button('level',index<state.completed?'再练一次':state.saved?'继续学习':'开始学习',index):
-      `<p class="lock-msg">完成第 ${index} 关后即可解锁本关练习。</p>${button('level','去第 '+(state.completed+1)+' 关',state.completed)}`}`);
+    ${session || index<=frontier()?button('replay','回顾小澜的讲解',index,'secondary'):''}
+    ${session ? button('close','返回答题') : index<=frontier()?
+      button('level',deferred(index)?'补答':cleared(index)?'再练一次':savedQuiz(index)?'继续学习':'开始学习',index):
+      `<p class="lock-msg">请先读完第 ${index} 话并选择答题或跳过。</p>${button('level','去第 '+(frontier()+1)+' 关',frontier())}`}`);
 }
 function showStreak() {
   const days = Object.values(state.days).filter(d=>d.sessions).length;
@@ -2442,7 +2485,7 @@ function wallet(type) {
     <div class="feature">${art(type)}<h2>${hearts?'剩余 '+state.hearts+' / 5 颗爱心':'持有 '+state.gems+' 颗宝石'}</h2></div>
     <p>${hearts?'闯关答错一次会消耗 1 颗爱心，每 15 分钟恢复 1 颗。练习中心不消耗爱心，每次完成练习还能恢复 1 颗。':'每首次通关可获得 5 颗宝石，完成每日任务还可领取 30 颗。花费 10 颗宝石可以补满爱心。'}</p>
     ${state.hearts<5?`<p class="recovery">下一颗爱心将在 <time id="recover-time"></time> 后恢复</p>`:''}
-    ${!inPractice&&state.hearts<5?button('practice',session && session===state.saved?'保存闯关进度，去练习':'练习恢复爱心'):''}
+    ${!inPractice&&state.hearts<5?button('practice',session && session===savedQuiz(session.index)?'保存闯关进度，去练习':'练习恢复爱心'):''}
     ${state.hearts===5?button('close','爱心已满'):button('refill',`补满爱心 · ${art('gem')} 10（持有 ${state.gems}）`,'','secondary',state.gems<10)}
   `);
   updateTime();
@@ -2499,7 +2542,10 @@ function shuffle(items) {
   return out;
 }
 function suspend() {
-  if(session.mode==='level' && session.index===state.completed) state.saved=session;
+  if(session.mode==='level') {
+    if(deferred(session.index)) state.deferred[session.index]=session;
+    else if(session.index===frontier()) state.saved=session;
+  }
   save();
 }
 function newQuestion() {
@@ -2514,9 +2560,9 @@ function start(mode,index) {
   recover();
   let keys;
   if(mode==='level') {
-    if(index>state.completed) return lessonNotes(index);
-    if(state.saved?.index===index) {
-      session = state.saved;
+    if(index>frontier()) return lessonNotes(index);
+    if(savedQuiz(index)) {
+      session = savedQuiz(index);
       if(!session.checked && !state.hearts) { session=null; return wallet('heart'); }
     } else {
       if(!state.hearts) return wallet('heart');
@@ -2525,7 +2571,7 @@ function start(mode,index) {
   } else if(mode==='review') {
     keys=shuffle(state.errors).slice(0,5);
   } else {
-    keys=shuffle(lessons.flatMap((_,i)=>i<=state.completed?lessonKeys(i):[])).slice(0,5);
+    keys=shuffle(lessons.flatMap((_,i)=>i<=frontier()?lessonKeys(i):[])).slice(0,5);
   }
   if(keys) {
     if(!keys.length) return toast('还没有需要复习的题目');
@@ -2699,11 +2745,13 @@ function advance() {
 }
 function finish() {
   const {total,mode,index,misses}=session;
-  const first=mode==='level' && index===state.completed;
+  const makeup=mode==='level' && deferred(index);
+  const first=mode==='level' && !cleared(index);
   const healed=mode!=='level' && state.hearts<5;
   if(first) {
+    if(makeup) delete state.deferred[index];
+    else state.saved=null;
     state.completed++;
-    state.saved=null;
     state.gems+=5;
   }
   if(healed) {
@@ -2718,11 +2766,13 @@ function finish() {
   const mastered=first && state.completed===lessons.length;
   const heading=mastered?'第一章通关！':misses===0?'全部答对！':mode==='level'?'闯关成功！':'练习完成！';
   const message=mastered?'从分词到 AI 安全，你已经点亮了全部 10 座岛屿。':
-      first?'已解锁下一关 · '+lessons[state.completed].title:
+      makeup?'已补答第 '+(index+1)+' 关，通关进度已更新。':
+      first && frontier()===lessons.length?'已读完全部剧情，可在地图上补答。':
+      first?'已解锁下一关 · '+lessons[frontier()].title:
       mode==='review'?'成功订正 '+total+' 道错题，继续保持！':'又向 AI 漫游家迈进了一步！';
   const next=mode==='level'&&index===9?button('ending','拆开邀请函 '+art('next')):
-    first&&!mastered?button('level','下一关 '+art('next'),state.completed):
-    state.saved?button('level','继续闯关',state.completed):button('nav','查看成就','trophy');
+    first&&!mastered?button('level',(frontier()===lessons.length?'继续补答':makeup?'继续学习':'下一关')+' '+art('next'),mapFocus()):
+    state.saved?button('level','继续闯关',state.saved.index):button('nav','查看成就','trophy');
   document.title=heading+' · 漫游AI';
   app.innerHTML=`<main class="result">
     <div class="confetti" aria-hidden="true">${Array.from({length:44},(_,i)=>`<i style="left:${i*13%100}%;background:hsl(${(i*39)%360} 85% 64%);animation-delay:${(i*17%32)/20}s"></i>`).join('')}</div>
@@ -2734,12 +2784,12 @@ function finish() {
       <div>正确率<b>${art('target')}${Math.round(100*total/(total+misses))}%</b></div>
       ${first?`<div>通关奖励<b>${art('gem')}+5</b></div>`:healed?`<div>恢复爱心<b>${art('heart')}+1</b></div>`:`<div>连续学习<b>${art('fire')}${streak()} 天</b></div>`}
     </div>
-    <div class="result-actions">${next}${button('home','返回地图',Math.min(state.completed,lessons.length-1),'secondary')}</div>
+    <div class="result-actions">${next}${button('home','返回地图',mapFocus(),'secondary')}</div>
   </main>`;
   window.scrollTo(0,0);
 }
 function leave() {
-  const saved=session===state.saved;
+  const saved=session===savedQuiz(session.index);
   popup('暂时退出练习？',`<div class="feature">${sprite(0)}</div><p>${saved?'本关进度已保存，下次可以从这里继续。':'本次练习不会保存答题位置，已获得的经验会保留。'}</p>
     ${button('close','继续答题')}${button('exit','退出练习','','secondary')}`);
 }
@@ -2766,7 +2816,7 @@ function refill() {
   toast('爱心已补满！');
 }
 const actions={
-  nav:id=>navigate(id,id==='map'?Math.min(state.completed,lessons.length-1):undefined),
+  nav:id=>navigate(id,id==='map'?mapFocus():undefined),
   home:id=>navigate('map',+id),
   level:id=>openLevel(+id), practice:()=>start('practice'), review:()=>start('review'),
   ...storyActions,

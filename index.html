@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>漫游AI · 学习地图</title>
+  <style>
+:root {
+  --ink:#243953; --copy:#526980; --muted:#8397ac; --border:#e2ebf1;
+  --mint:#00b996; --deep:#009a85; --sky:#139fe1; --paper:#f6fafc;
+  --width:min(1160px,92%); --head:80px;
+  font: 16px/1.5 ui-rounded,"Nunito",system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  color:var(--ink); background:var(--paper);
+  -webkit-tap-highlight-color:transparent;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p {margin:0}
+button,input {font:inherit;color:inherit}
+button {display:block;cursor:pointer;padding:0;border:0;background:none;font-weight:700;touch-action:manipulation;transition:transform .15s,background-color .15s,color .15s,box-shadow .15s}
+button:disabled {cursor:default}
+button:active:not(:disabled) {translate:0 2px}
+:focus-visible {outline:3px solid #357dff;outline-offset:4px}
+::selection {background:#a3f4e5}
+h1,h2,h3,.brand,.pointer {font-weight:900;line-height:1.35;-webkit-text-stroke:.02em}
+h1 {font-size:30px}
+h2 {font-size:21px}
+h3 {font-size:18px}
+.art {display:block;flex:none;width:24px;height:24px;pointer-events:none}
+.row,.top-inner,nav,nav button,.stats,.stat,.profile,.brand {display:flex;align-items:center}
+.top {background:white;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:6}
+.top-inner {margin:auto;width:var(--width);height:var(--head);justify-content:space-between;gap:12px}
+.brand {gap:9px;font-size:28px;letter-spacing:-1.5px;white-space:nowrap;-webkit-text-stroke:1px}
+.brand b {color:#06b79a;margin-left:3px;font-weight:950;letter-spacing:-1px}
+.brand svg {width:54px;height:48px;margin-top:-4px}
+nav {gap:10px}
+nav button {padding:10px 15px;gap:8px;font-size:16px;color:var(--copy);border-radius:15px;border:2px solid transparent;white-space:nowrap}
+nav svg.art {width:29px;height:29px}
+nav [aria-current] {color:var(--deep);background:#e0fcf3;border-color:#9cecd9}
+.stats {gap:22px}
+.stat {gap:6px;font-size:19px;font-weight:850;line-height:1.2}
+.stat svg {width:29px;height:31px}
+.fire {color:#ff8018}
+.gem {color:#099dea}
+.heart {color:#fb5062}
+.profile {gap:9px}
+.profile svg:first-child {width:42px;height:42px}
+.profile svg+svg {width:16px;color:var(--muted)}
+.map-layout {width:var(--width);margin:28px auto 48px;display:grid;grid-template-columns:minmax(0,1fr) 338px;gap:26px;align-items:start}
+aside {display:grid;gap:20px;position:sticky;top:calc(var(--head) + 23px)}
+.card {border-radius:23px;padding:22px 23px;background:white;border:2px solid var(--border);box-shadow:0 3px 0 #e6edf2}
+.card-head {width:100%;gap:10px;font-size:20px;font-weight:850;line-height:1.4}
+.more {margin-left:auto;color:#9db0c2;width:20px}
+.streak {padding-top:18px}
+.streak .card-head svg:first-child {width:38px;height:43px}
+.streak strong {font-size:26px;color:#ff811b;font-weight:900}
+.week {display:flex;justify-content:space-between;margin-top:18px}
+.day {font-size:13px;font-weight:700;text-align:center;color:#8396a8}
+.day div {width:31px;height:31px;background:#edf2f6;border-radius:50%;margin:9px auto 0;color:#fff;display:grid;place-items:center}
+.day svg {width:19px;stroke-width:4}
+.day.now {color:#ff8721}
+.now:not(.done) div {background:#fff6e3;color:#ffce87;border:2px dashed #ffab39}
+.day.done div {background:#ff951d}
+.countdown {color:var(--muted);gap:5px;font-size:14px;margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700}
+.countdown svg {width:17px;height:17px}
+.task {margin-top:20px;gap:14px}
+.task>svg {width:40px;height:40px}
+.task>div {flex:1}
+.task-name {font-size:15px;font-weight:700;justify-content:space-between;gap:6px;color:#3e536a}
+.task-name span {color:var(--muted);font-size:13px}
+.bar {height:12px;background:#eaf0f5;overflow:hidden;border-radius:40px;margin-top:8px}
+.bar i {display:block;height:100%;background:#16cfaa;border-radius:inherit;position:relative;transition:width .25s}
+.bar i::before {content:'';position:absolute;top:18%;left:5px;right:5px;height:25%;background:#ffffff61;border-radius:8px}
+.reward {margin-top:22px;gap:9px;padding:9px 12px;width:100%;font-size:14px;color:#9c672e;background:#fff7df;border:1px solid #ffebbd;border-radius:15px}
+.reward>svg {width:42px;height:42px;margin-left:-3px}
+.reward b {font-weight:850;font-size:17px;margin-left:auto;color:#0b9ee0;gap:3px}
+.reward.available {background:#fff0ac;box-shadow:0 3px #ffd164}
+.reward.available>svg {animation:bob 1.6s ease-in-out infinite}
+.tips {background:#f2f5ff;border-color:#dce6fd;box-shadow:0 3px #e3eafa}
+.tips .card-head>svg {width:32px;height:32px}
+.tips h2 {font-size:19px}
+.tips button {color:#6985be;font-size:13px;gap:5px;margin-left:auto}
+.tips button svg {width:16px}
+.tips p {margin-top:12px;font-size:15px;color:var(--copy);line-height:1.85;font-weight:500}
+/* Sky map */
+.map {
+  --step:188px; --start:235px; --route:calc((var(--count) - 1)*var(--step));
+  position:relative;overflow:hidden;border-radius:26px;
+  background:linear-gradient(#85dcff 0%,#bfedff 17%,#a0e6ff 36%,#c7f6fa 57%,#91dcff 72%,#d9f6ff);
+  height:calc(var(--route) + var(--start) + 260px);
+  box-shadow:0 4px #8fd6f3;isolation:isolate;
+}
+.map-head {position:relative;padding:29px 33px 0;color:#173e60;pointer-events:none}
+.chapter-tag {background:#158dcd;color:white;font-size:15px;font-weight:800;line-height:30px;width:max-content;border-radius:20px;padding:0 13px;gap:6px}
+.chapter-tag svg {width:16px;height:16px}
+.map h1 {margin-top:9px;letter-spacing:.25px}
+.guide,.finish {position:absolute;background:#fff;box-shadow:0 4px #5cbbdc;color:#1986c1;gap:9px;padding:11px 18px;border-radius:15px;pointer-events:auto}
+.guide {right:30px;top:33px}
+.guide svg {width:21px;height:21px}
+.finish {bottom:38px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.finish svg {width:31px;height:31px}
+.scenery {position:absolute;inset:0;pointer-events:none;z-index:-1}
+.scene {position:absolute;width:var(--w);height:240px;left:var(--x);top:calc(var(--y)*.46%);transform:translate(-50%,-50%)}
+.cloud {opacity:.87}
+.cloud:nth-child(4n+3) {opacity:.65}
+.birds,.spark {color:white;opacity:.92}
+.balloon {rotate:8deg;transform-origin:0 0}
+.windmill,.grove {opacity:.9}
+.far {opacity:.57}
+.route {position:absolute;top:var(--start);width:100%;height:var(--route)}
+.trail {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 3px 0 #50bbe356)}
+.trail path {fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-dasharray:10 17}
+.trail .passed {stroke:#ffcb30}
+.landing {--w:161px;--disc:81px;position:absolute;left:var(--x);top:calc(var(--step)*var(--i));width:var(--w);height:calc(.87*var(--w));margin-left:calc(-.5*var(--w));margin-top:calc(-.25*var(--w));border-radius:35%}
+.landing.current {--w:196px;--disc:100px;z-index:1}
+.island {width:100%;height:100%;position:absolute;left:0;top:0;filter:drop-shadow(0 8px 4px #369cb12e)}
+.locked .island {filter:saturate(.85) drop-shadow(0 7px 3px #369cb126)}
+.disc {
+  position:absolute;left:50%;top:28.7%;transform:translate(-50%,-50%);
+  width:var(--disc);height:calc(var(--disc)*.81);border-radius:50%;
+  background:linear-gradient(#dfedf9,#a4bfd8);color:#fff;
+  box-shadow:inset 0 4px 1px #ffffffac,inset 0 -3px #93afc9,0 9px #7596b6,0 12px #6384a0,0 16px 0 3px #377d474d;
+  display:grid;place-items:center;transition:margin .2s,filter .2s
+}
+.disc svg {width:calc(var(--disc)*.45);height:calc(var(--disc)*.45);transform:scaleY(.92);filter:drop-shadow(0 3px #789cb8)}
+.current .disc {background:linear-gradient(#ffdc44,#ffac05);box-shadow:inset 0 5px #ffef8e,inset 0 -4px #ff9800,0 11px #f58609,0 15px #d96c0d,0 18px 0 5px #4886325e}
+.current .disc svg {width:55%;height:72%;filter:drop-shadow(0 4px #f58a01)}
+.passed .disc {background:linear-gradient(#3dedd2,#02bc97);box-shadow:inset 0 5px #81f9df,inset 0 -4px #07a780,0 10px #009c7c,0 14px #04826f,0 17px 0 4px #4886325e}
+.passed .disc svg {filter:drop-shadow(0 3px #009477)}
+.pointer,.lesson-label {position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.pointer {bottom:calc(71.3% + var(--disc)*.61);color:#f48406;background:white;border-radius:16px;padding:10px 19px;font-size:19px;filter:drop-shadow(0 4px #4da4c94a);animation:bob 2.4s infinite ease-in-out}
+.pointer::after {content:'';position:absolute;bottom:-9px;left:calc(50% - 11px);border-top:11px solid white;border-left:11px solid transparent;border-right:11px solid transparent}
+.lesson-label {top:92%;font-size:17px;font-weight:850;color:#29557a;-webkit-text-stroke:6px #effcff;paint-order:stroke fill;text-shadow:0 3px 3px #8cc9e96e}
+.shine {position:absolute;color:#ffef55;filter:drop-shadow(0 1px 1px #f69d0b)}
+.s1 {left:9%;top:6%;width:27px;height:27px}
+.s2 {right:6%;top:15%;width:20px;height:20px}
+.companion {position:absolute;width:24%;left:64%;top:-115px;pointer-events:none}
+.companion>svg:first-child {width:100%;height:auto;aspect-ratio:240/265;animation:bob 3.2s ease-in-out infinite}
+.companion .s1 {left:1%;top:12%}
+.companion .s2 {right:-2%;top:60%}
+@keyframes bob {0%,100%{translate:0 3px}50%{translate:0 -4px}}
+@media(hover:hover) {
+  nav button:hover:not([aria-current]) {background:#f3f8fc}
+  .stat:hover,.profile:hover {transform:translateY(-2px)}
+  .guide:hover,.finish:hover,.reward:hover {filter:brightness(1.04);translate:0 -2px}
+  .landing:hover .disc {margin-top:-5px;filter:brightness(1.05)}
+  .tips button:hover,.card-head:hover .more {color:#4174b5}
+}
+@media(min-width:901px) and (max-height:849px) {
+  .map-layout {margin-top:20px}
+  .map-layout aside {gap:15px;top:calc(var(--head) + 18px)}
+  aside .card {padding:15px 20px}
+  .week {margin-top:11px}
+  .day div {margin-top:6px}
+  .task {margin-top:16px}
+  .reward {margin-top:16px;padding:6px 10px}
+  .tips p {line-height:1.68;margin-top:7px}
+}
+@media(max-height:745px) {aside {position:static}}
+@media(max-width:1200px) {
+  :root {--width:94%}
+  nav {gap:2px}
+  nav button {padding:9px;gap:5px;font-size:15px}
+  .stats {gap:14px}
+  .map-layout {gap:20px;grid-template-columns:minmax(0,1fr) 315px}
+  .card {padding:18px}
+}
+@media(max-width:1050px) {
+  .brand {font-size:23px;gap:6px}
+  .brand svg {width:44px}
+  .profile svg+svg {display:none}
+  .stat {gap:4px;font-size:17px}
+  .stat svg {width:25px}
+  nav button {padding:8px 6px;font-size:14px}
+  nav svg.art {width:25px;height:25px}
+  .companion {top:-75px}
+  .stats {gap:11px}
+  .map h1 {font-size:26px}
+  .map-head {padding-left:24px}
+  .guide {padding:9px 12px;right:21px;top:26px;font-size:14px}
+}
+nav .mini-tasks {display:none}
+.landing .s1 {left:4%;top:-3%}
+.landing .s2 {right:10%;top:-3%}
+.companion .s2 {right:-3%;top:76%}
+.brand {letter-spacing:-.5px;-webkit-text-stroke:.55px}
+@media(max-width:900px) {
+  :root {--head:62px;--foot:calc(70px + env(safe-area-inset-bottom))}
+  body {padding-bottom:var(--foot)}
+  .top-inner {width:92%}
+  nav {position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--border);justify-content:space-evenly;padding:6px 0 calc(env(safe-area-inset-bottom) + 6px);height:var(--foot)}
+  nav button {flex-direction:column;padding:3px 0;border-radius:13px;width:21%;max-width:110px;font-size:12px;gap:2px}
+  nav svg.art {width:27px;height:27px}
+  aside {display:none}
+  .map-layout {display:block;width:min(100%,790px);margin:0 auto}
+  .map {border-radius:0;box-shadow:none}
+  .stats {gap:clamp(10px,3vw,20px)}
+  nav .mini-tasks {display:flex;order:1}
+  nav button {width:19%}
+  nav button[data-id="book"],nav button[data-id="trophy"] {order:2}
+  .companion {top:-90px}
+}
+@media(max-width:600px) {
+  .brand {font-size:20px;gap:4px}
+  .brand svg {width:39px;height:36px}
+  .stat {font-size:16px;gap:3px}
+  .stat svg {width:23px;height:25px}
+  .profile svg:first-child {width:34px;height:34px}
+  .map {--step:167px;--start:210px}
+  .map-head {padding:20px 0 0 5%}
+  .map h1 {font-size:clamp(20px,5.6vw,26px)}
+  .chapter-tag {font-size:13px;line-height:25px;padding:0 10px}
+  .guide {font-size:13px;padding:6px 10px;gap:5px;top:17px;right:5%;border-radius:11px}
+  .guide svg {width:16px}
+  .landing {--w:128px;--disc:67px}
+  .landing.current {--w:152px;--disc:78px}
+  .pointer {font-size:16px;border-radius:13px;padding:9px 13px}
+  .lesson-label {font-size:14px;-webkit-text-stroke-width:5px}
+  .companion {width:28%;left:69%;top:-71px}
+  .shine {max-width:18px;max-height:18px}
+  .companion .s1 {top:5%}
+  .companion .s2 {right:2%;top:85%}
+  .balloon {width:12%}
+  .birds {width:8%}
+  .trail path {stroke-width:7;stroke-dasharray:7 14}
+  .landing.current:not(:first-of-type) .pointer {top:16%;bottom:auto;left:103%;transform:none;white-space:normal;width:85px;font-size:15px;padding:8px 5px}
+  .landing.current:not(:first-of-type) .pointer::after {left:-13px;top:13px;bottom:auto;transform:rotate(90deg)}
+  :is(#level-2,#level-3,#level-7,#level-8).current .pointer {left: auto;right:103%}
+  :is(#level-2,#level-3,#level-7,#level-8).current .pointer::after {left:auto;right:-13px;transform:rotate(-90deg)}
+}
+@media(max-width:380px) {
+  .top-inner {gap:5px;width:95%}
+  .brand {font-size:18px}
+  .brand svg {width:34px}
+  .stats {gap:8px}
+  .stat {font-size:14px}
+  .profile svg:first-child {width:30px}
+  .companion {left:71%}
+  .landing.current {--w:136px;--disc:72px}
+  .landing {--w:119px;--disc:64px}
+  .lesson-label {font-size:13px}
+  .landing.current:not(:first-of-type) .pointer {width:73px;font-size:14px}
+}
+/* Dialogs and shared controls */
+.primary,.secondary {
+  justify-content:center;display:flex;align-items:center;gap:7px;
+  min-height:50px;padding:10px 23px;border-radius:15px;font-size:17px;
+}
+.primary {background:var(--mint);color:white;box-shadow:0 5px #009b80}
+.primary:disabled,.secondary:disabled {background:#eaf0f5;color:#8da1b2;box-shadow:0 4px #d9e3eb}
+.secondary {background:#fff;color:var(--copy);border:2px solid var(--border);box-shadow:0 3px var(--border)}
+.primary:active:not(:disabled) {box-shadow:0 2px #009b80;translate:0 3px}
+.primary svg {width:21px}
+#notice {position:fixed;z-index:20;pointer-events:none;bottom:calc(var(--foot,0px) + 34px);left:50%;transform:translateX(-50%);background:#172d47ee;color:white;padding:13px 22px;font-weight:700;border-radius:16px;opacity:0;transition:opacity .25s;max-width:90%;width:max-content;text-align:center}
+#notice.visible {opacity:1}
+body:has(dialog[open]) {overflow:hidden}
+dialog {color:var(--ink);padding:0;border:none;width:min(92%,425px);max-height:86dvh;border-radius:24px;box-shadow:0 12px 42px #17395428;overscroll-behavior:contain}
+dialog.wide {width:min(94%,510px)}
+dialog::backdrop {background:#183b5d7a;backdrop-filter:blur(3px)}
+dialog[open] {animation:pop .22s ease-out}
+@keyframes pop {from{transform:scale(.93);opacity:.3}}
+.modal-head {justify-content:space-between;gap:6px;padding:22px 24px 12px;position:sticky;top:0;background:white;z-index:1}
+.modal-head button {padding:6px;background:#f0f5f9;border-radius:12px;color:var(--muted)}
+.modal-body {padding:5px 24px 28px;line-height:1.8}
+.modal-body p {color:var(--copy);margin:8px 0 17px;font-size:15px}
+.modal-body p.source,.modal-body p.lock-msg {font-size:14px}
+.modal-body .source:last-child {margin:16px 0 0}
+.modal-body>button {width:100%;margin-top:15px}
+.modal-body .week {margin-bottom:22px}
+.feature {text-align:center;margin:3px 0 18px}
+.feature svg {width:84px;height:84px;margin:0 auto 10px}
+.feature h2 {font-size:23px}
+.profile-numbers {display:flex;justify-content:space-around;font-size:22px;color:var(--deep);text-align:center;font-weight:850;border-radius:18px;background:#e7fcf6;padding:12px 0}
+.profile-numbers small {display:block;font-size:13px;color:var(--copy)}
+.sound-option {gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.sound-option span {margin-left:auto;font-size:15px;color:var(--muted)}
+.sound-option[aria-pressed=true] span {color:var(--deep)}
+.goal-list .row {gap:12px;font-weight:700;border-top:1px solid var(--border);padding:11px 0}
+.goal-list b,.progress-title b {margin-left:auto;color:var(--deep)}
+.progress-title {font-weight:700}
+.outline {margin-top:20px}
+.outline button {width:100%;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:15px;text-align:left}
+.outline b {font-weight:850;color:#168bc8;background:#e0f5ff;padding:3px 8px;border-radius:10px}
+.outline svg {color:#98aec2;width:19px;height:19px}
+.outline span+svg {margin-left:auto}
+.outline [href="#art-star"] {color:#ffab00}
+.outline [href="#art-check"] {color:var(--deep)}
+.notes {list-style:none;counter-reset:note;padding:0;margin:16px 0 25px}
+.notes li {position:relative;padding-left:40px;counter-increment:note;margin-top:14px;line-height:1.8;color:#354f68}
+.notes li::before {content:counter(note);background:#ddf9f2;color:var(--deep);font-weight:800;position:absolute;left:0;top:1px;border-radius:50%;width:28px;height:28px;display:grid;place-items:center}
+
+/* Keep answer controls within reach on short screens. */
+body.playing {padding:0;background:white}
+.quiz {display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.quiz-top {width:min(960px,90%);margin:0 auto;gap:24px;padding:32px 0 16px;font-weight:750;color:#7690a4}
+.quiz-top>button:first-child {color:var(--muted);padding:6px}
+.quiz-top .bar {flex:1;height:18px;margin:0}
+.quiz-top b {font-size:17px;font-variant-numeric:tabular-nums}
+.training-heart {display:flex;align-items:center;gap:4px;color:#ff5366;font-size:24px;font-weight:900}
+.exercise {width:min(680px,90%);margin:auto;padding:28px 0 55px}
+.quiz-label {justify-content:space-between;font-size:16px;color:#698098;font-weight:700}
+.quiz-label button {gap:6px;color:#188ed3;font-size:15px}
+.quiz-label svg {width:20px}
+.coach {gap:24px;margin:25px 0 26px}
+.coach svg {width:108px;height:120px}
+.coach .bubble {border:2px solid #c4e8fc;background:#effaff;border-radius:19px;position:relative;padding:15px 20px;font-size:17px;color:#315978;font-weight:550;line-height:1.7}
+.coach .bubble::before {content:'';position:absolute;top:calc(50% - 8px);left:-10px;width:15px;height:15px;background:inherit;border:inherit;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.question-kind {font-size:14px;color:#6d8297;gap:12px}
+.question-kind span {font-weight:800;color:#008975;background:#defbf1;padding:3px 10px;border-radius:9px;white-space:nowrap}
+.exercise h1 {margin:12px 0 24px;font-size:26px;line-height:1.48;outline:none}
+.answers {min-height:190px}
+.token-line {display:flex;gap:6px;margin-top:7px}
+.token-line span {background:#caf0fc;border-radius:7px;padding:2px 9px}
+.token-line span:nth-child(2) {background:#c1f3d8}
+.token-line span:nth-child(3) {background:#ffe0aa}
+.odds {margin-left:auto;display:flex;align-items:center;justify-content:flex-end;position:relative;width:38%;padding-right:8px;background:#edf3fb;border-radius:6px;font-size:14px;color:#234360;isolation:isolate}
+.odds i {position:absolute;inset:0 auto 0 0;background:#93deff;border-radius:inherit;z-index:-1}
+.tile .odds+.art {margin-left:0}
+
+.choices,.pairs>div {display:grid;gap:15px}
+.tile {border:2px solid var(--rim,var(--border));background:var(--fill,white);border-radius:16px;box-shadow:0 3px var(--rim,var(--border));font-size:17px;padding:12px 16px;line-height:1.45;min-height:60px;color:var(--text,#384e65);font-weight:650}
+.tile.row {gap:15px;text-align:left}
+.tile b {border-radius:9px;width:29px;height:29px;border:2px solid var(--rim,var(--border));color:var(--text,#91a5b9);display:grid;place-items:center;flex:none;font-size:14px;background:white}
+.tile .art {margin-left:auto}
+.chosen,.pair-0 {--rim:#63c6fa;--fill:#e4f7ff;--text:#097fbf}
+.pair-1 {--rim:#ac93f9;--fill:#f1ecff;--text:#7144ca}
+.pair-2 {--rim:#ffaa6b;--fill:#fff3dd;--text:#c86314}
+.pair.chosen {--rim:#0db699;--fill:#e7fff7;--text:#009478}
+.ok {--rim:#35d8a5;--fill:#e3fcef;--text:#008465}
+.no {--rim:#ff9196;--fill:#fff0f0;--text:#cb344b}
+.pairs {display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.pairs>div {grid-auto-rows:1fr}
+.pair {position:relative;min-height:70px;overflow-wrap:anywhere}
+.pair b {position:absolute;right:-10px;top:-8px;width:25px;height:25px;border-radius:50%}
+.pair b:empty {display:none}
+.slots,.pool {display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.slots {padding:19px 8px 22px;border:2px dashed #c5dce9;background:#f6fbfe;border-radius:18px;margin-bottom:22px}
+.slots span {min-width:64px;display:grid;place-items:center;color:#8aa5b7;background:#ebf2f8;border-radius:12px;height:50px;font-weight:700}
+.pool .tile,.slots .tile {min-height:50px;padding:8px 14px;font-size:16px}
+.pool button:disabled {background:var(--border);color:transparent;box-shadow:none}
+.quiz-foot {background:white;border-top:2px solid var(--border);position:sticky;bottom:0;z-index:2}
+.foot-content {width:min(900px,90%);margin:auto;min-height:135px;display:flex;align-items:center;justify-content:space-between;gap:30px;padding:22px 0 max(25px,env(safe-area-inset-bottom))}
+.foot-content .primary {min-width:180px}
+.shortcut {color:#71889b;font-size:14px}
+.good {color:#007f63;background:#ddfaef;border-color:#ddfaef}
+.bad {color:#b72843;background:#ffeaee;border-color:#ffeaee}
+.bad .primary {background:#fb5265;box-shadow:0 5px #d7384e}
+.feedback h3 {font-size:21px;gap:10px}
+.feedback p {margin-top:5px;font-size:16px;font-weight:550;line-height:1.65}
+.feedback svg {background:white;width:33px;height:33px;padding:6px;border-radius:100%}
+.result {min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:38px 5%;background:linear-gradient(#e4f8ff,white 65%);gap:14px}
+.victory {width:210px;position:relative;animation:bob 2s ease-in-out infinite}
+.victory>svg:first-child {width:100%;height:232px}
+.result h1 {font-size:34px;color:var(--deep)}
+.result p {color:var(--copy);font-size:17px;font-weight:600}
+.result-stats {display:flex;gap:14px;margin:17px 0;width:min(460px,100%)}
+.result-stats div {flex:1;border:2px solid #ffdb7b;border-radius:16px;background:#fff8e1;padding:11px 0;color:#ab6401;font-size:14px;font-weight:750}
+.result-stats div:nth-child(2) {border-color:#acedd7;background:#ecfff7;color:#03856a}
+.result-stats div:last-child {border-color:#bbdeff;background:#f0f9ff;color:#1e88cb}
+.result-stats b {display:flex;align-items:center;gap:4px;font-size:21px;justify-content:center;margin-top:5px;font-weight:850}
+.result-actions {display:grid;width:min(380px,100%);gap:18px}
+.confetti {position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.confetti i {position:absolute;top:-15px;width:9px;height:15px;border-radius:3px;animation:fall 2.8s ease-in forwards}
+@keyframes fall {to{transform:translate(28px,105vh) rotate(620deg)}}
+@media(hover:hover) {
+  .primary:hover:not(:disabled) {filter:brightness(1.045)}
+  .secondary:hover:not(:disabled),.tile:not([aria-pressed=true]):not(:disabled):hover,.outline button:hover {background:#f3faff}
+  .modal-head button:hover,.quiz-top>button:first-child:hover {color:var(--ink)}
+}
+@media(max-height:800px) {
+  .quiz-top {padding-top:18px}
+  .exercise {padding:10px 0 30px}
+  .coach {margin:15px 0}
+  .coach svg {width:85px;height:95px}
+  .foot-content {min-height:97px}
+}
+@media(max-width:640px) {
+  .modal-head {padding:17px 17px 10px}
+  .modal-body {padding:3px 17px 23px}
+  .modal-head h2 {font-size:18px}
+  .outline button {font-size:14px;gap:7px}
+  .modal-body .day div {width:27px;height:27px}
+  .quiz-top {gap:12px;padding:16px 0;width:93%}
+  .quiz-top .bar {height:14px}
+  .quiz-top b {font-size:14px}
+  .quiz-label,.quiz-label button {font-size:14px}
+  .exercise {padding:8px 0 26px}
+  .coach {gap:14px;margin:18px 0 22px}
+  .coach svg {width:63px;height:72px}
+  .coach .bubble {padding:10px 12px;font-size:14px;border-radius:15px;line-height:1.6}
+  .question-kind {font-size:12px;gap:9px}
+  .exercise h1 {margin:10px 0 20px;font-size:21px}
+  .tile {font-size:15px;min-height:54px;padding:11px}
+  .tile.row {gap:10px}
+  .tile.row .art {width:19px}
+  .tile.row b {width:26px;height:26px}
+  .pairs {gap:17px}
+  .pair {font-size:14px;padding:10px 7px;min-height:62px}
+  .slots span {min-width:42px;height:42px}
+  .slots,.pool {gap:10px}
+  .pool .tile,.slots .tile {font-size:14px;min-height:43px;padding:8px 10px}
+  .foot-content {min-height:auto;flex-direction:column;gap:15px;padding:15px 0 max(24px,env(safe-area-inset-bottom))}
+  .foot-content .primary {width:100%}
+  .feedback {width:100%;max-height:32dvh;overflow:auto}
+  .feedback h3 {font-size:17px;gap:6px}
+  .feedback svg {width:25px;height:25px;padding:4px}
+  .feedback p {font-size:14px}
+  .shortcut {display:none}
+  .victory {width:158px}
+  .victory>svg:first-child {height:175px}
+  .result-stats {gap:8px}
+  .result-stats div {font-size:12px}
+  .result-stats b {font-size:17px}
+  .result-stats svg {width:20px}
+  .result h1 {font-size:28px}
+  .result p {font-size:15px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important}
+}
+</style>
+  <style>
+.library {
+  --accent:#e4d9ff; --rim:#c8b0f9;
+  width:var(--width);max-width:1030px;
+  margin:28px auto 48px;display:grid;gap:24px;
+}
+.lib-book {--accent:#b9ebff;--rim:#89d7f7}
+.lib-trophy {--accent:#ffe8a8;--rim:#f8cd72}
+.lib-banner {
+  background:linear-gradient(120deg, color-mix(in srgb,var(--accent),white 35%),var(--accent));
+  box-shadow:0 4px var(--rim);border-radius:24px;position:relative;overflow:hidden;
+  display:grid;align-content:center;gap:8px;padding:22px 260px 22px 36px;min-height:152px
+}
+.lib-banner p {color:#405675;font-weight:600;text-wrap:balance}
+.lib-art {position:absolute;top:50%;right:20px;width:240px;height:146px;transform:translateY(-50%)}
+.lib-art svg {position:absolute}
+.lib-art svg:nth-child(1) {width:75%;height:60%;left:0;bottom:1%;opacity:.85}
+.lib-art svg:nth-child(2) {width:45%;height:60%;right:-10%;top:5%;opacity:.6}
+.lib-art svg:nth-child(3) {width:72%;height:75%;left:14%;top:11%;rotate:9deg;filter:drop-shadow(0 6px #52657122)}
+.lib-art svg:nth-child(4) {left:11%;top:15%;color:white;width:28px;height:28px}
+.lib-art svg:nth-child(5) {right:14%;bottom:13%;color:#fff;width:19px;height:19px}
+.lib-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.lib-gym>h2 {margin-top:10px}
+.lib-gym>h2 small {color:var(--muted);font-size:15px;padding-left:6px}
+.lib-mode {display:flex;flex-direction:column;align-items:start;position:relative;padding:28px}
+.lib-mode h2 {min-height:60px;display:flex;align-items:center;padding-left:78px;font-size:23px}
+.lib-mode>.art {width:60px;height:60px;position:absolute}
+.lib-mode p {margin:15px 0 22px;color:var(--copy)}
+.lib-mode button {margin-top:auto;width:100%}
+.lib-mode button:disabled {background:#ebf1f6;color:#7991a6;box-shadow:0 4px #dce6ee}
+.lib-mistake {width:100%;text-align:left;justify-content:space-between;gap:12px;padding:16px 5px}
+.lib-mistake+.lib-mistake {border-top:1px solid var(--border)}
+.lib-mistake small {display:block;margin-bottom:4px;color:var(--copy);font-weight:500}
+.lib-mistake b {color:var(--sky);font-size:14px;white-space:nowrap}
+.lib-mistake svg {width:18px}
+.lib-empty {display:grid;justify-items:center;text-align:center;gap:14px;padding:10px 0}
+.lib-empty>svg {width:100px;height:110px}
+.lib-empty button {margin:6px 0 4px}
+.library [hidden] {display:none}
+.lib-search {border:2px solid var(--border);border-radius:16px;background:white;padding:0 16px;gap:12px;color:var(--copy)}
+.lib-search:focus-within {border-color:var(--sky)}
+.lib-search input {padding:13px 0;outline:none;border:none;min-width:0;flex:1;background:transparent;color:var(--ink)}
+.lib-search input::placeholder {color:var(--muted)}
+.lib-note {display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left}
+.lib-note .row {width:100%;font-size:13px;color:#71859c;gap:12px}
+.lib-note small {color:#1784bd;background:#e2f7ff;border-radius:9px;font-size:14px;padding:3px 10px}
+.lib-note strong {font-size:19px}
+.lib-summary {font-size:15px;font-weight:500;color:var(--copy);line-height:1.75}
+.lib-trophy .lib-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.lib-badge>.row {gap:13px}
+.lib-badge p {font-size:14px;color:var(--copy);margin-top:3px}
+.lib-medal {flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:#f2f6fa;border:3px solid #e5edf4;box-shadow:0 3px #dce5ee}
+.lib-medal svg {width:41px;height:41px;filter:saturate(.62)}
+.lib-progress {margin-top:18px;font-size:14px;font-weight:700;color:var(--copy)}
+.lib-progress .bar {flex:1;margin-top:0}
+.lib-progress svg {width:18px;margin-right:-10px}
+.earned .lib-medal {background:#fff5ca;border-color:#ffda57;box-shadow:0 3px #feba19}
+.earned .lib-medal svg {filter:none}
+.earned .lib-progress {color:var(--deep)}
+@media(hover:hover) {
+  .lib-mistake:hover {color:var(--sky)}
+  .lib-note:hover {border-color:#9ce3ff;box-shadow:0 4px #c2ecfe;transform:translateY(-2px)}
+  .lib-note:hover .more {color:var(--sky)}
+}
+@media(max-width:960px) {
+  .lib-trophy .lib-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px) {
+  .library {margin:16px auto calc(110px + env(safe-area-inset-bottom));gap:17px}
+}
+@media(max-width:660px) {
+  .library {max-width:520px}
+  .lib-grid,.lib-trophy .lib-grid {grid-template-columns:1fr;gap:16px}
+  .lib-banner {padding:17px 32% 17px 18px;min-height:118px;border-radius:18px}
+  .lib-banner h1 {font-size:23px}
+  .lib-banner p,.lib-mode p {font-size:14px}
+  .lib-art {width:35%;right:0;height:auto;aspect-ratio:1.4}
+  .lib-art svg:nth-child(4) {width:16px;height:16px}
+  .lib-art svg:nth-child(5) {width:12px;height:12px}
+  .lib-mode {padding:17px 19px 21px}
+  .lib-mode h2 {min-height:40px;padding-left:52px;font-size:19px}
+  .lib-mode>.art {width:40px;height:40px}
+  .lib-mode p {margin:10px 0 14px}
+  .lib-mistake {font-size:14px}
+  .lib-mistake b {font-size:13px}
+  .lib-medal {width:52px;height:52px}
+  .lib-medal svg {width:34px;height:34px}
+  .lib-progress {margin-top:14px}
+}
+</style>
+  
+  
+  
+  
+</head>
+<body>
+  <div id="app"></div>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <div id="notice" role="status"></div>
+  <noscript>开启 JavaScript 即可开始 AI 漫游之旅。</noscript>
+<script>
+// One inline sprite sheet lets the map and the exercises share the same artwork offline.
+const art = (name, cls = '') => `<svg class="art ${cls}" aria-hidden="true" focusable="false"><use href="#art-${name}"/></svg>`;
+
+function createArt() {
+  const gradient = (id, ...stops) => `<linearGradient id="${id}" x2="0" y2="1">${stops.map((color, i) =>
+    `<stop offset="${i/(stops.length - 1)}" stop-color="${color}"/>`).join('')}</linearGradient>`;
+  const symbol = (name, shape, box = '0 0 48 48') =>
+    `<symbol id="art-${name}" viewBox="${box}" overflow="visible">${shape}</symbol>`;
+
+  const colors = [
+    ['shell','#ffffff','#f8feff','#c9e6f5','#a1c6df'],
+    ['glass','#183854','#0e2845','#143453'], ['sea','#40eacc','#0bc8b7','#009b9f'],
+    ['leaf','#b9fc48','#75de28','#3dbf38'], ['deepLeaf','#71e54b','#28bc62','#00986d'],
+    ['sun','#ffeb62','#ffbf15','#ff8c09'], ['peach','#ff9e28','#ff7019','#fa4a28'],
+    ['heartFill','#ff8f82','#ff525c','#f53854'], ['gemFill','#7feaff','#23c9ff','#0286ed'],
+    ['blue','#72ddff','#32b5ff','#2684ec'], ['violet','#bf92ff','#9c60ff','#7242dc'],
+    ['lock','#d9e8f3','#aec9e1','#91b1cc'], ['rock','#dd8a4c','#b56539','#975031'],
+    ['turf','#cffe6b','#92e949','#65ce38'], ['grass','#73d642','#39b957','#139958'],
+    ['cloud','#ffffff','#ffffff','#e3f7ff'], ['pine','#8be446','#45c952','#15a064'],
+    ['balloon','#ffcb4a','#ff9d33','#fb6550'], ['hair','#60405a','#423151','#272744']
+  ];
+  const defs = colors.map(row => gradient(...row)).join('');
+  const face = `
+    <path d="M96 49Q96 37 91 25" fill="none" stroke="#009383" stroke-width="8" stroke-linecap="round"/>
+    <path d="M95 35C93 8 118 -1 138 4Q133 38 95 35Z" fill="url(#leaf)" stroke="#36b949" stroke-width="3"/>
+    <path d="M96 36Q109 18 124 14Q110 24 105 36" fill="#3fc84b"/>
+    <path d="M95 35C75 40 54 29 54 12Q86 5 95 35Z" fill="url(#deepLeaf)" stroke="#19ac75" stroke-width="3"/>
+    <path d="M64 17Q79 15 88 30" fill="none" stroke="#a1f369" stroke-width="4" stroke-linecap="round"/>
+    <rect x="2" y="77" width="39" height="57" rx="17" fill="#008698"/>
+    <rect x="3" y="82" width="24" height="42" rx="11" fill="url(#sea)"/>
+    <path d="M18 107C18 57 47 38 100 38C155 38 182 59 182 108C182 151 151 164 99 164S18 149 18 107Z" fill="url(#shell)" stroke="#85b7ce" stroke-width="2.5"/>
+    <path d="M31 72Q50 40 103 45" fill="none" stroke="white" stroke-width="7" stroke-linecap="round"/>
+    <path d="M28 106Q29 65 90 65Q156 65 156 107Q156 147 92 147Q24 147 28 106Z" fill="#82b1c8"/>
+    <path d="M28 102Q29 62 90 62Q156 62 156 104Q156 143 92 143Q24 143 28 102Z" fill="url(#glass)" stroke="#204c64" stroke-width="2.5"/>
+    <path d="M37 98Q40 70 87 69L66 94Z" fill="#fff" opacity=".10"/>
+    <path d="M48 104C49 87 67 87 69 104M108 104C110 87 129 87 131 104" stroke="#4dffed" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <path d="M80 113Q89 127 99 113" stroke="#54f5e6" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <g fill="#ff899a"><ellipse cx="52" cy="116" rx="10" ry="5.2"/><ellipse cx="129" cy="116" rx="10" ry="5.2"/></g>
+    <path d="M175 76Q192 75 195 96L195 117Q194 134 174 134Q164 134 164 121V90Q164 76 175 76" fill="#0b8796"/>
+    <rect x="169" y="76" width="29" height="52" rx="13" fill="url(#sea)"/>
+    <path d="M176 93Q176 82 184 82" stroke="#83ffed" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <rect x="179" y="91" width="19" height="27" rx="9.5" fill="#c1f9ff"/>
+    <rect x="185" y="94" width="14" height="20" rx="7" fill="#6edfdc"/>`;
+
+  const buddy = `
+    <g transform="rotate(-9 117 132)">
+      <path d="M148 170Q171 146 196 161T233 163Q229 191 202 189L207 199Q175 199 148 170" fill="url(#peach)" stroke="#eb6322" stroke-width="2"/>
+      <path d="M154 167Q174 150 195 163T231 166Q220 178 200 171T154 167" fill="#ffbf29"/>
+      <rect x="140" y="163" width="44" height="57" rx="18" fill="url(#sea)" stroke="#007788" stroke-width="3"/>
+      <g transform="rotate(31 92 216)">
+        <rect x="75" y="207" width="31" height="39" rx="15" fill="#234661"/>
+        <rect x="72" y="218" width="36" height="33" rx="15" fill="url(#shell)" stroke="#82b5d3" stroke-width="2"/>
+        <path d="M73 237Q90 241 107 237Q106 252 90 252T73 237" fill="url(#sea)"/>
+      </g>
+      <g transform="rotate(-42 134 217)">
+        <rect x="117" y="207" width="32" height="40" rx="15" fill="#234661"/>
+        <rect x="115" y="218" width="36" height="36" rx="15" fill="url(#shell)" stroke="#82b5d3" stroke-width="2"/>
+        <path d="M115 238Q133 242 151 238Q150 255 133 255T115 238" fill="url(#sea)"/>
+      </g>
+      <path d="M61 180Q27 166 27 143Q13 130 11 155Q2 155 8 174Q16 201 50 208L70 196Z" fill="url(#shell)" stroke="#83b9d1" stroke-width="2.5"/>
+      <path d="M49 174L66 181L56 207L34 204Z" fill="url(#sea)"/>
+      <path d="M88 146Q65 163 65 199Q65 225 110 229Q158 233 161 206Q162 171 137 149Z" fill="url(#shell)" stroke="#82b5d3" stroke-width="2.5"/>
+      <path d="M68 156Q103 170 155 151L155 169Q116 187 70 170Z" fill="url(#sun)" stroke="#f98b16" stroke-width="3"/>
+      <path d="M137 174Q130 201 113 211L107 198L94 195Q115 188 116 171Z" fill="url(#peach)"/>
+      <circle cx="99" cy="198" r="13" fill="#12576e"/><path d="M99 189L92 199H98L96 207L106 196H100L103 189" fill="#64ffde"/>
+      <g transform="rotate(-38 156 189)">
+        <rect x="139" y="177" width="35" height="48" rx="17" fill="url(#shell)" stroke="#83b9d1" stroke-width="2.5"/>
+        <path d="M139 198Q157 205 174 198V208Q158 217 139 208" fill="url(#sea)"/>
+      </g>
+      <g transform="translate(10 -3)">${face}</g>
+    </g>`;
+  const avatar = `
+    <circle cx="24" cy="24" r="24" fill="#ffd989"/>
+    <clipPath id="avatarClip"><circle cx="24" cy="24" r="24"/></clipPath>
+    <g clip-path="url(#avatarClip)">
+      <path d="M5 51Q8 37 23 37T43 51" fill="#11bbba"/>
+      <ellipse cx="24" cy="38" rx="7" ry="5" fill="#ffb579"/>
+      <rect x="5" y="7" width="38" height="30" rx="15" fill="url(#hair)"/>
+      <rect x="6" y="23" width="36" height="9" rx="4" fill="#ffa36f"/>
+      <rect x="10" y="12" width="28" height="27" rx="13" fill="#ffcf96"/>
+      <path d="M9 25Q4 14 14 9Q13 6 11 5Q16 4 19 6Q30 1 37 11Q46 14 39 27Q36 20 30 15Q23 23 14 22L17 19Q12 20 9 25" fill="url(#hair)"/>
+      <g fill="#362a43"><rect x="16" y="24" width="3.3" height="5" rx="1.6"/><rect x="29" y="24" width="3.3" height="5" rx="1.6"/></g>
+      <path d="M21 31Q24 35 27 31" stroke="#b5574a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M12 30h4m16 0h4" stroke="#ff9a7e" stroke-width="2.5" stroke-linecap="round"/>
+    </g>`;
+
+  const pictures = {
+    avatar,
+    map: `<path d="M5 14L16 8L31 13L40 9Q43 8 43 11L47 36Q47 38 44 39L33 44L17 39L4 44Q1 45 1 42Z" fill="#139d77"/>
+      <path d="M5 12L17 7L18 36L1 42Z" fill="#75db48"/><path d="M17 7L31 12L33 41L18 36Z" fill="#cdf36a"/><path d="M31 12L41 8Q43 8 43 10L47 35L33 41Z" fill="#47c998"/>
+      <path d="M5 31L15 25L18 26L33 32L45 25" stroke="#f9ffdc" fill="none" stroke-width="5"/>
+      <ellipse cx="25" cy="29" rx="6" ry="2.5" fill="#4a9c61"/>
+      <path d="M26 29Q24 31 23 29Q12 17 12 12A12.5 12.5 0 0 1 37 12Q37 18 26 29" fill="url(#heartFill)"/>
+      <circle cx="24.5" cy="12" r="5.2" fill="#fff"/>`,
+    gym: `<g transform="rotate(-37 24 24)">
+      <rect x="0" y="20" width="48" height="9" rx="3" fill="#6756cc"/>
+      <rect x="10" y="20" width="28" height="7" fill="#aa95ff"/>
+      ${[0,1].map(i=>`<g transform="${i?'translate(48 0) scale(-1 1)':''}"><rect x="3" y="14" width="10" height="21" rx="3.5" fill="#7954db"/><rect x="8" y="9" width="9" height="30" rx="3.5" fill="#6940c2"/><rect x="8" y="8" width="9" height="28" rx="3.5" fill="url(#violet)"/><rect x="10" y="10" width="4" height="7" rx="2" fill="#dfbfff"/></g>`).join('')}</g>`,
+    book: `<path d="M2 11Q2 8 5 8Q15 5 24 12Q35 6 43 8Q46 8 46 11V39Q46 42 43 42Q32 40 27 44H21Q12 40 5 42Q2 42 2 39Z" fill="#1675d7"/>
+      <path d="M1 11Q1 8 5 8Q15 5 24 12Q35 6 43 8Q47 8 47 11V37Q47 39 44 39Q31 37 24 42Q15 37 4 39Q1 39 1 37Z" fill="url(#blue)"/>
+      <path d="M5 6Q14 3 24 10V37Q16 32 5 34Z" fill="#fff"/>
+      <path d="M43 6Q34 3 24 10V37Q32 32 43 34Z" fill="#def7ff"/>
+      <path d="M10 14l9 2m-9 5 9 2m10-1 9-2m-9 9 9-2" fill="none" stroke="#8acff9" stroke-width="3" stroke-linecap="round"/>
+      <path d="M32 6L38 5V18L35 16L32 19Z" fill="#ff7356"/>`,
+    trophy: `<path d="M14 11H4Q2 24 17 26M34 11H44Q46 24 31 26" stroke="#ffa80b" stroke-width="5" fill="none" stroke-linejoin="round"/>
+      <path d="M20 27H28V36L34 39H14L20 36Z" fill="#ff9f07"/>
+      <path d="M10 6H38Q38 31 24 31T10 6" fill="url(#sun)"/>
+      <rect x="8" y="4" width="32" height="5" rx="2.5" fill="#ffc416"/>
+      <path d="M24 10L26 15L32 16L28 20L29 25L24 22L19 25L20 20L16 16L22 15Z" fill="#fffad4"/>
+      <rect x="12" y="37" width="24" height="8" rx="3" fill="#b7632e"/>
+      <rect x="12" y="37" width="24" height="4" rx="2" fill="#ec9240"/><rect x="19" y="39" width="10" height="4" rx="1" fill="#ffe565"/>`,
+    fire: `<path d="M26 2C28 14 11 14 15 25Q8 23 10 15C-1 27 5 46 24 46C44 46 49 27 38 14Q38 21 34 21C38 11 33 6 26 2" fill="#f5511b"/>
+      <path d="M25 1C27 12 10 14 14 25Q8 23 10 15C1 26 6 44 24 44C43 44 47 26 38 14Q38 21 33 22Q38 7 25 1" fill="url(#peach)"/>
+      <path d="M24 20C25 27 15 29 15 36A9.5 9.5 0 0 0 34 36Q34 26 24 20" fill="#ffdc31"/>
+      <path d="M23 32Q24 36 21 38Q18 44 25 45Q32 43 28 37Z" fill="#fff18b"/>`,
+    heart: `<path d="M21 43C15 38 2 28 2 17A12 12 0 0 1 24 10A12 12 0 0 1 46 17C46 28 33 38 27 43Q24 45 21 43" fill="#e82b45"/>
+      <path d="M21 40C14 34 2 25 2 16A12 12 0 0 1 24 10A12 12 0 0 1 46 16C46 25 34 34 27 40Q24 42 21 40" fill="url(#heartFill)"/>
+      <path d="M8 17Q8 12 13 11" fill="none" stroke="#ffccc1" stroke-width="4" stroke-linecap="round"/>`,
+    gem: `<path d="M11 6H37L47 19L26 43Q24 46 22 43L1 19Z" fill="#0585ee"/>
+      <path d="M11 5H37L47 18H1Z" fill="#65dcff"/><path d="M1 18H47L24 43Z" fill="url(#gemFill)"/>
+      <path d="M1 18H14L24 43Z" fill="#0bb4f7"/><path d="M47 18H34L24 43Z" fill="#037ae2"/>
+      <path d="M11 5L14 18L24 5L34 18L37 5Z" fill="#bdffff"/>
+      <path d="M14 18L24 5L34 18Z" fill="#32c9ff"/><path d="M7 14L11 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+    bolt: `<path d="M26 3Q28 1 32 4Q34 6 32 10L29 19H39Q45 20 40 26L20 46Q15 48 14 43L17 30H8Q4 30 5 25Z" fill="#f99309"/>
+      <path d="M26 2Q31 -1 31 5L28 17H39Q43 17 40 21L18 43Q13 47 14 40L18 27H8Q3 27 6 23Z" fill="url(#sun)"/>
+      <path d="M12 21L23 10" stroke="#fff59d" stroke-width="4" stroke-linecap="round"/>`,
+    target: `<circle cx="22" cy="26" r="21" fill="#d32a49"/><circle cx="21" cy="25" r="20" fill="url(#heartFill)"/>
+      <circle cx="21" cy="25" r="15" fill="#fff"/><circle cx="21" cy="25" r="10" fill="#ff5960"/><circle cx="21" cy="25" r="5" fill="#fff"/>
+      <path d="M22 25L39 8" stroke="#374d78" stroke-width="3.8" stroke-linecap="round"/>
+      <path d="M31 15V9L40 0L41 7L48 8L39 17Z" fill="url(#blue)"/>`,
+    bulb: `<path d="M17 35C17 30 9 28 9 18A15 15 0 0 1 39 18C39 28 31 30 31 35Z" fill="url(#sun)"/>
+      <path d="M15 17Q16 11 21 10M23 34L20 21L24 24L28 21L26 34" stroke="#fff9bd" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="18" y="35" width="12" height="11" rx="5" fill="#615db6"/><rect x="16" y="33" width="16" height="8" rx="3.5" fill="#8795ea"/>
+      <path d="M18 37H30" stroke="#cfd7ff" stroke-width="2"/><path d="M5 7L2 4M43 7L46 4M4 20H1M44 20H47" stroke="#ffb324" stroke-width="3" stroke-linecap="round"/>`,
+    chest: `<path d="M3 20Q3 7 14 7H34Q45 7 45 20V39Q45 43 41 43H7Q3 43 3 39" fill="#aa4823"/>
+      <rect x="5" y="11" width="38" height="29" rx="6" fill="url(#peach)"/>
+      <path d="M3 21Q3 6 14 6H34Q45 6 45 21Z" fill="url(#sun)"/>
+      <path d="M12 21Q12 8 17 8H31Q36 8 36 21Z" fill="url(#peach)"/><path d="M16 11H32" stroke="#ffcb59" stroke-width="3"/>
+      <path d="M5 24V39H43V24M3 23H45" stroke="#ffb414" stroke-width="5" fill="none" stroke-linejoin="round"/>
+      <path d="M2 21H46" stroke="#ffe258" stroke-width="4"/>
+      <rect x="16" y="19" width="16" height="15" rx="4" fill="#c47019"/><rect x="16" y="17" width="16" height="15" rx="4" fill="#ffec74"/>
+      <circle cx="24" cy="23" r="3" fill="#904428"/><path d="M24 24V28" stroke="#904428" stroke-width="3"/>`,
+    flag: `<path d="M10 43V6" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M11 8C22 -2 28 15 42 6V29C27 38 23 19 11 31Z" fill="currentColor"/>`,
+    star: `<path d="M20 5Q24 -2 28 5L33 14L43 16Q50 17 45 23L38 30L39 40Q40 48 33 44L24 39L15 44Q8 48 9 40L10 30L3 23Q-2 17 5 16L15 14Z" fill="currentColor"/>`,
+    lock: `<path d="M13 22V16A11 11 0 0 1 35 16V22" stroke="currentColor" stroke-width="6" fill="none"/>
+      <path fill="currentColor" fill-rule="evenodd" d="M12 19H36Q41 19 41 24V40Q41 45 36 45H12Q7 45 7 40V24Q7 19 12 19 M22 33A4 4 0 1 1 26 33V38H22Z"/>`
+  };
+
+  const lineIcons = {
+    right: 'M9 5l7 7-7 7', back: 'M15 5l-7 7 7 7', down: 'M5 9l7 7 7-7',
+    close: 'M5 5l14 14M5 19L19 5', check: 'M4 12l5 5L20 6',
+    clock: 'M21.5 12A9.5 9.5 0 1 1 2.5 12A9.5 9.5 0 1 1 21.5 12M12 6v6l4 2',
+    swap: 'M4 10a8 8 0 0 1 14-3l2 2m0-5v5h-5m5 5a8 8 0 0 1-14 3l-2-2m0 5v-5h5',
+    guide: 'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+    sound: 'M3 9h4l5-5v16l-5-5H3ZM16 9q3 3 0 6m3-10q6 7 0 14',
+    mute: 'M3 9h4l5-5v16l-5-5H3ZM16 10l5 5m0-5-5 5',
+    next: 'M4 12h16m-7-7 7 7-7 7', search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
+    pin: 'M19 10c0 5-7 12-7 12s-7-7-7-12a7 7 0 0 1 14 0m-5 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+    list: 'M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1'
+  };
+  const icons = Object.entries(pictures).map(([name, shape]) => symbol(name, shape)).join('')
+    + Object.entries(lineIcons).map(([name, d]) => symbol(name,
+      `<path d="${d}" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`, '0 0 24 24')).join('');
+
+  const plants = `
+    <g id="bush">
+      <path d="M0 39Q-1 19 12 23C10 7 21 1 30 9C40 -8 57 1 56 16Q74 8 72 30Q85 31 83 40Z" fill="url(#deepLeaf)"/>
+      <path d="M4 32Q11 21 21 27Q25 16 37 24Q49 9 60 23Q74 20 76 39L3 42Z" fill="url(#leaf)"/>
+      <path d="M19 18Q19 9 25 12M36 9Q41 3 47 8" stroke="#b0f453" stroke-width="4" stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="fir">
+      <path d="M0 -12V0" stroke="#815530" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M-15 -12L-2 -45Q0 -50 2 -45L16 -12Q19 -6 0 -6T-15 -12" fill="#109962"/>
+      <path d="M-13 -24L-2 -52Q0 -57 2 -52L14 -24Q16 -20 0 -19T-13 -24" fill="#32bc55"/>
+      <path d="M-10 -36L-2 -61Q0 -66 2 -61L10 -36Q12 -32 0 -32T-10 -36" fill="url(#pine)"/>
+      <path d="M-4 -37L0 -49M-8 -24L-5 -30M-10 -12L-8 -17" stroke="#aff85d" stroke-linecap="round" stroke-width="2.5"/>
+    </g>
+    <g id="blades" fill="#43b635"><path d="M0 0Q-13 -22 1 -9Q4 -26 7 -8Q23 -19 10 -1Z"/></g>
+    <g id="flower"><path d="M0 0L2 12" stroke="#44ae2d" stroke-width="3"/>
+      <path d="M0 0Q-8 -2 -4 -6Q-1 -10 2 -4Q8 -9 9 -4Q10 0 4 1Q10 8 2 8Q-2 8 0 3Q-5 12 -8 6Q-12 1 0 0" fill="#fff"/>
+      <circle cx="1" cy="1" r="3" fill="#ffc019"/>
+    </g>`;
+  // The grass rim overlaps the faceted cliff. The button is a separate interactive layer.
+  const island = `
+    <path d="M11 51Q14 88 34 91L46 111Q54 119 70 117L90 139Q103 143 112 134L125 124L146 125L169 101Q183 101 187 80L202 63L195 44Z" fill="url(#rock)"/>
+    <path d="M18 72L38 79L44 106L34 91ZM51 83L82 86L74 116L61 116ZM89 97L126 92L119 125L103 139L90 138ZM138 88L159 79L150 117L144 124L131 124ZM165 79L191 74L174 98L162 103Z" fill="#ed9754"/>
+    <path d="M41 76L59 85L64 117L48 112ZM74 90L97 100L91 138L70 116ZM149 120L160 91L170 99Z" fill="#c8743f"/>
+    <path d="M17 62L193 55L182 82Q160 91 159 85Q145 98 131 92Q115 105 99 102Q88 106 76 96Q57 101 44 87L25 86Z" fill="#994b29" opacity=".54"/>
+    <use href="#bush" transform="translate(11 9) scale(.78)"/>
+    <use href="#bush" transform="translate(127 4) scale(.92)"/>
+    <path d="M6 48Q18 22 106 22T207 47Q218 65 199 74Q190 92 171 84Q163 96 151 89Q140 97 127 94Q109 110 91 98Q83 105 67 93Q47 98 39 84Q26 91 16 76Q-1 71 6 48" fill="url(#grass)"/>
+    <path d="M5 45C14 20 73 19 109 19C160 19 196 26 206 42Q219 55 202 63Q198 78 180 74Q172 86 157 81Q143 91 128 87Q119 96 100 91Q82 99 68 85Q44 91 39 74Q22 84 17 67Q-4 65 5 45" fill="#75db35"/>
+    <path d="M5 44C18 17 65 17 106 17C146 17 193 22 205 43Q218 59 197 59Q193 69 179 66Q166 77 154 73Q139 82 125 78Q113 88 102 81Q92 89 73 78Q55 84 43 70Q27 76 19 60Q-1 60 5 44" fill="url(#turf)"/>
+    <ellipse cx="105" cy="49" rx="73" ry="20" fill="#59c132" opacity=".55"/>
+    <path d="M22 43l5-3m8 16h5m10 11h6m90 1h6m23-9h6m7-12h5" stroke="#daf782" stroke-width="4" stroke-linecap="round"/>
+    <use href="#blades" transform="translate(24 42) scale(1.05)"/>
+    <use href="#blades" transform="translate(181 47) scale(.9)"/>
+    <use href="#blades" transform="translate(64 72) scale(.6)"/>
+    <use href="#flower" transform="translate(38 27) scale(.84)"/>
+    <use href="#flower" transform="translate(20 33) scale(.48)"/>
+    <use href="#flower" transform="translate(173 37) scale(.75)"/>
+    <path d="M130 81q-1 14-5 22T124 120M182 76q-5 22-13 22M34 76Q37 93 45 98" stroke="#259d4c" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M119 109q-15 -12 -1 -13l5 13m5 2q3 -16 12 -13q2 8 -12 13M37 90q-13 1 -9 -9q6 0 9 9" fill="#35b652"/>
+    <path d="M59 127l7 -1 5 7-5 6-7-3ZM156 129l7-4 5 4-2 7-8 2Z" fill="#c67645"/>`;
+
+  const cloud = `<path d="M0 90Q-2 70 28 68Q23 37 61 41C82 -9 151 -9 157 47C176 26 220 39 216 70Q259 64 260 90Z" fill="url(#cloud)"/>
+    <path d="M0 89Q7 95 47 95H240Q260 94 260 89Z" fill="#e2f6ff"/>`;
+  const balloon = `
+    <path d="M38 102L45 126M69 99L62 126M54 103V126" stroke="#a77952" stroke-width="2.8"/>
+    <path d="M44 121H64L62 135Q55 140 46 135Z" fill="#b66e40"/>
+    <rect x="42" y="121" width="24" height="7" rx="3" fill="#f5aa4c"/>
+    <path d="M41 107Q3 80 3 51A51 49 0 0 1 105 51Q105 80 67 107Z" fill="url(#balloon)"/>
+    <path d="M46 107Q18 76 20 47Q22 12 51 2Q35 25 38 57Q39 83 51 107ZM61 107Q91 76 88 47Q86 12 57 2Q73 25 70 57Q69 83 57 107Z" fill="#fff5c8"/>
+    <path d="M7 69Q57 92 101 69Q89 94 67 108H40Q16 88 7 69" fill="#e75c34" opacity=".26"/>
+    <path d="M16 31Q20 21 31 14M27 39Q30 27 36 23" stroke="#fff" stroke-width="5" opacity=".64" fill="none" stroke-linecap="round"/>
+    <rect x="39" y="104" width="30" height="7" rx="3.5" fill="#e67232"/>`;
+  const windmill = `
+    <g transform="translate(0 125)"><use href="#art-island" width="212" height="142"/></g>
+    <use href="#fir" transform="translate(50 170) scale(1.25)"/><use href="#fir" transform="translate(164 163) scale(1.6)"/>
+    <path d="M92 99H133L148 174Q113 181 76 174Z" fill="#fff3d0"/>
+    <path d="M119 103H134L148 174Q139 177 122 177Z" fill="#f8be85"/>
+    <path d="M73 103L110 55Q114 49 119 55L152 103Q156 111 114 111T73 103" fill="#fb6a3b"/>
+    <path d="M107 178V159Q117 143 127 159V177Z" fill="#a16135"/>
+    <path d="M91 128Q95 121 99 128V138H91Z" fill="#3988a5"/>
+    <use href="#bush" transform="translate(39 151) scale(.72)"/><use href="#bush" transform="translate(145 152) scale(.6)"/>
+    <g transform="translate(112 96)">
+      ${[0,90,180,270].map(a=>`<g transform="rotate(${a+35})"><path d="M0 -20L-5 -83L16 -85V-20Z" fill="#fffcdf" stroke="#ce8759" stroke-width="3"/><path d="M0 0L-5 -85" stroke="#ab613a" stroke-width="5"/></g>`).join('')}
+      <circle r="12" fill="#b05937"/><circle r="8" fill="#ffd255"/>
+    </g>`;
+  const grove = `
+    <use href="#art-island" y="78" width="212" height="142"/>
+    <use href="#fir" transform="translate(80 111) scale(1.54)"/><use href="#fir" transform="translate(125 119) scale(1.12)"/>
+    <use href="#bush" transform="translate(120 92) scale(.8)"/><use href="#bush" transform="translate(30 96) scale(.71)"/>`;
+  const birds = `<path d="M3 8Q18 6 25 21Q31 5 47 3M60 23Q69 24 73 33Q78 26 88 26" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  const sparkle = '<path d="M12 0Q13.5 10.5 24 12Q13.5 13.5 12 24Q10.5 13.5 0 12Q10.5 10.5 12 0Z" fill="currentColor"/>';
+  document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
+    ${defs}${plants}${icons}
+    ${symbol('buddy',buddy,'0 0 240 265')}${symbol('logo',face,'0 0 200 165')}
+    ${symbol('spark',sparkle,'0 0 24 24')}${symbol('birds',birds,'0 0 92 36')}
+    ${symbol('island',island,'0 0 212 142')}${symbol('cloud',cloud,'0 0 260 96')}
+    ${symbol('balloon',balloon,'0 0 108 140')}${symbol('windmill',windmill,'0 0 212 272')}${symbol('grove',grove,'0 0 212 222')}
+  </defs></svg>`);
+}
+</script>
+<script>
+// 根据 Haggai Roitman《智能体 AI 漫游指南》第一章改编。答案用从 0 开始的选项编号表示。
+// 排序题的选项、配对题的右栏在这里按正确顺序存放，出题时再打乱。
+const lessons = [
+  {
+    title: '初识大语言模型',
+    source: '§1.1 · 第 39 页',
+    notes: [
+      '大语言模型（LLM）读到的是一串文本片段，每个片段叫一个 Token。',
+      '分词器给片段编号，嵌入层把编号换成向量，也就是一组能参与计算的数字。',
+      '模型结合上下文，给下一个 Token 的候选项打分。选出一个接回原文，就能继续预测。'
+    ],
+    questions: [
+      {
+        type: 'choice',
+        prompt: '大语言模型是怎样续写故事的？',
+        hint: '想象我们在玩文字接龙。我说「很久很久以前」，轮到你接下去了！',
+        options: ['从书库里找出唯一的原文', '根据前文，逐步预测下一个片段', '一次算出故事里的所有字'],
+        answer: [1],
+        why: '模型每次预测一个文本片段，叫作 Token。把新片段接回前文，就能继续写下去。'
+      },
+      {
+        type: 'choice',
+        prompt: '在模型眼里，下面哪一个是 Token？',
+        hint: '假设分词器把「星星在闪」切成了三段。',
+        tokens: ['星星', '在', '闪'],
+        options: ['星星', '星星在', '在闪'],
+        answer: [0],
+        why: '按照这次切分，「星星」单独占一段，算一个 Token。它包含两个汉字。'
+      },
+      {
+        type: 'match',
+        prompt: '帮模型的三个小帮手找到各自的工作',
+        hint: '先把文字切开并编号，再换成一组数字，最后才轮到预测。',
+        options: ['分词器', '嵌入层', '预测头'],
+        pairs: ['切分文本并编号', '把编号换成向量', '给候选片段打分'],
+        answer: [0, 1, 2],
+        why: '分词器把文字变成编号，嵌入层按编号查出向量，预测头根据处理后的向量给候选片段打分。'
+      },
+      {
+        type: 'choice',
+        prompt: '刚接上「月亮」，下一次预测要看什么？',
+        hint: '前文是「夜空中挂着」，这一次模型选中了「月亮」。',
+        options: ['只看「月亮」', '只看「夜空中挂着」', '看「夜空中挂着月亮」'],
+        answer: [2],
+        why: '新生成的 Token 也会成为上下文。这样一步接着一步生成，叫作自回归生成。'
+      },
+      {
+        type: 'order',
+        prompt: '排出模型从读到一句话到续写一步的顺序',
+        hint: '模型先把文字变成能计算的数字，再利用前文决定接什么。',
+        options: ['分词编号', '查出向量', '结合上下文', '预测下一段'],
+        answer: [0, 1, 2, 3],
+        why: '分词得到编号，嵌入得到向量，Transformer 处理上下文，最后预测下一个 Token。'
+      }
+    ]
+  },
+  {
+    title: '分词的秘密',
+    source: '§1.2 · 第 39–43 页',
+    notes: [
+      '按字符切分容易让序列过长，按整词切分又容易遇到生词。子词分词能把生词拆成常见片段。',
+      '字节对编码（BPE）从小符号出发，反复合并训练文本里最常相邻出现的一对符号。',
+      '特殊 Token 用来标记开始、结束和填充等信息。估算输入长度时要用目标模型的分词器。'
+    ],
+    questions: [
+      {
+        type: 'choice',
+        prompt: '词表里没有 moonboat，子词分词器能怎么办？',
+        hint: '词表像一盒积木，里面已经有 moon 和 boat 两块了。',
+        options: ['把整句丢掉', '用 moon 和 boat 拼出它', '每次都重新训练模型'],
+        answer: [1],
+        why: '复用已有的子词，就能表示很多没见过的组合，词表也不用收录所有整词。'
+      },
+      {
+        type: 'multi',
+        prompt: '只按单个字符或完整单词切分，各有什么难处？',
+        hint: '想想一篇长文章会切成多少段，以及新造的词在不在词表里。',
+        options: ['按字符切分会让序列变长', '按整词切分会自动认识所有新词', '按字符切分会丢掉所有字母', '按整词切分容易遇到词表外的词'],
+        answer: [0, 3],
+        why: '逐个字符处理会增加计算量，整词词表又很难覆盖新词。子词在两者之间取了折中。'
+      },
+      {
+        type: 'choice',
+        prompt: '训练 BPE 分词器时，第一轮应该合并哪一对？',
+        hint: '相邻符号统计出炉！「星 空」出现 7 次，「夜 空」4 次，「星 光」3 次。',
+        options: ['夜 空', '星 光', '星 空'],
+        answer: [2],
+        why: 'BPE 每轮优先合并出现次数最多的相邻符号对。这里的「星 空」以 7 次胜出。'
+      },
+      {
+        type: 'order',
+        prompt: '给 BPE 训练的一轮操作排序',
+        hint: '合并之后，原来的邻居关系也会变化。',
+        options: ['统计相邻对', '选出最高频的一对', '合并为新符号', '更新序列'],
+        answer: [0, 1, 2, 3],
+        why: '先数频次，再选择和合并。下一轮要用更新后的序列重新统计。'
+      },
+      {
+        type: 'match',
+        prompt: '给三种特殊 Token 找到用途',
+        hint: 'BOS 里的 B 代表开始，EOS 里的 E 代表结束，PAD 像补空位的垫片。',
+        options: ['BOS', 'EOS', 'PAD'],
+        pairs: ['标记序列开始', '标记序列结束', '补齐批次长度'],
+        answer: [0, 1, 2],
+        why: '特殊 Token 传递结构信息。生成时遇到 EOS 通常就可以停笔了。'
+      }
+    ]
+  },
+  {
+    title: '走进 Transformer',
+    source: '§1.3 · 第 43–57 页',
+    notes: [
+      'Transformer 通过自注意力，让一个位置按相关程度汇总其他可见位置的信息。',
+      '查询 Q 和键 K 的匹配程度决定权重，权重决定从各个值 V 中汇总多少信息。',
+      '位置编码提供顺序信息。生成文本时，因果掩码会挡住未来的位置，避免模型提前看到答案。'
+    ],
+    questions: [
+      {
+        type: 'choice',
+        prompt: '怎样让「它」读到前面「气球」的信息？',
+        hint: '「气球飞过树梢，它越飘越远。」读到代词时，可以回头看看前文。',
+        options: ['用填充标记补齐长度', '用自注意力汇总相关信息', '给词表增加更多代词'],
+        answer: [1],
+        why: '自注意力会根据上下文分配权重，让「它」所在的位置能利用「气球」等前文信息。'
+      },
+      {
+        type: 'match',
+        prompt: '把自注意力想成查资料，配对三个角色',
+        hint: '先提出查询，再匹配索引，最后取出对应的内容。',
+        options: ['查询 Q', '键 K', '值 V'],
+        pairs: ['我想找什么', '供查询匹配的索引', '要汇总的内容'],
+        answer: [0, 1, 2],
+        why: '查询与各个键的匹配程度决定注意力权重，再用这些权重对值进行加权汇总。'
+      },
+      {
+        type: 'choice',
+        prompt: '「猫追狗」和「狗追猫」靠什么标出顺序差异？',
+        hint: '两个句子用到了完全一样的三个字，可追赶者换了。',
+        options: ['扩大词表', '调整学习率', '加入位置编码'],
+        answer: [2],
+        why: '位置编码提供 Token 的位置或相对距离，让模型能利用词序区分两句话。'
+      },
+      {
+        type: 'multi',
+        prompt: '有因果掩码时，「看」这个位置能读到哪些片段？',
+        hint: '当前位置可以看自己和前面的位置。',
+        tokens: ['我', '看', '见', '海'],
+        options: ['我', '看', '见', '海'],
+        answer: [0, 1],
+        why: '「我」和「看」都可见。「见」「海」还在后面，训练时要挡住它们，避免泄露答案。'
+      },
+      {
+        type: 'match',
+        prompt: '把三类 Transformer 架构和代表模型配对',
+        hint: 'BERT 擅长读懂输入，GPT 擅长续写，T5 先编码输入再生成输出。',
+        options: ['仅编码器', '仅解码器', '编码器加解码器'],
+        pairs: ['BERT', 'GPT', 'T5'],
+        answer: [0, 1, 2],
+        why: 'BERT 常用于分类，GPT 常用于自回归生成，T5 可以把一段输入转换成另一段文本。'
+      }
+    ]
+  },
+  {
+    title: '预测与优化',
+    source: '§1.4–1.5 · 第 57–72 页',
+    notes: [
+      '语言模型头把隐藏状态转成词表分数，价值头则用一个数估计从当前状态出发能得到的回报。',
+      '损失衡量预测偏差。梯度指向损失上升最快的方向，梯度下降沿反方向小步调整参数。',
+      '学习率控制步长。预热让步长逐渐增大，梯度裁剪能限制异常大的梯度。'
+    ],
+    questions: [
+      {
+        type: 'choice',
+        prompt: '想给词表里的每个 Token 打分，该用哪个头？',
+        hint: '预测头是模型的输出部件。不同任务需要不同形状的输出。',
+        options: ['语言模型头', '输出一个价值分数的价值头', '评价整段回答的奖励头'],
+        answer: [0],
+        why: '语言模型头为每个候选 Token 输出一个分数，经过 Softmax 就能得到概率分布。'
+      },
+      {
+        type: 'choice',
+        prompt: '用梯度下降减小损失，第一小步应该往哪走？',
+        hint: '把损失想成山坡的高度。梯度箭头指向当前位置上坡最陡的方向。',
+        options: ['沿梯度方向走', '沿梯度的反方向走', '每次都随机选方向'],
+        answer: [1],
+        why: '沿负梯度方向走足够小的一步，通常能降低损失。学习率决定这一步的尺度。'
+      },
+      {
+        type: 'choice',
+        prompt: '各层梯度大小差异很大，Adam 如何应对？',
+        hint: '有些参数经常收到很大的梯度，有些只收到很小的梯度。',
+        options: ['让所有参数总是走相同的距离', '永久冻结梯度小的层', '利用历史梯度为每个参数调整步长'],
+        answer: [2],
+        why: 'Adam 跟踪每个参数的梯度及其平方的移动平均，据此调整更新幅度。'
+      },
+      {
+        type: 'order',
+        prompt: '按「预热、稳定、衰减」安排学习率',
+        hint: '刚起步时需要谨慎，训练快结束时也要放慢脚步。',
+        options: ['逐步升高', '保持平台', '逐步降低'],
+        answer: [0, 1, 2],
+        why: '预热能缓解初期不稳定，平台期维持学习速度，衰减期用更小的步子收尾。'
+      },
+      {
+        type: 'multi',
+        prompt: '训练刚开始就剧烈震荡，可以先试哪两招？',
+        hint: '峰值学习率偏高，偶尔还有特别大的梯度。',
+        options: ['继续提高峰值学习率', '降低峰值学习率', '对过大的梯度做裁剪', '跳过预热直接用最高学习率'],
+        answer: [1, 2],
+        why: '降低学习率有助于减小更新幅度。梯度裁剪会在梯度过大时按比例缩小它。'
+      }
+    ]
+  },
+  {
+    title: '高效预训练',
+    source: '§1.6–1.7 · 第 72–76 页',
+    notes: [
+      '标准全注意力要给每对位置打分，序列长度翻倍时，分数矩阵的元素数会变为四倍。',
+      'FlashAttention 将计算分块，边算边更新归一化结果，减少显存读写，保持精确注意力的数学结果。',
+      '预训练从大量文本中学习预测下一个 Token。去重、过滤和搭配不同来源的数据都很重要。'
+    ],
+    questions: [
+      {
+        type: 'choice',
+        prompt: '序列长度翻倍，完整注意力分数矩阵有多大？',
+        hint: '把每个位置都和所有位置配对。长度为 3 时，表格有 3 行、3 列。',
+        options: ['原来的 2 倍', '原来的 4 倍', '原来的 8 倍'],
+        answer: [1],
+        why: '行数和列数都翻倍，元素数就乘以 4。例如 3 × 3 的 9 个格子变成 6 × 6 的 36 个格子。'
+      },
+      {
+        type: 'choice',
+        prompt: 'FlashAttention 怎样省下显存？',
+        hint: '桌面放不下一整本摊开的图册，可以每次只摊开几页。',
+        options: ['把长文章截掉一半', '只计算相邻位置的注意力', '分块计算，边算边汇总'],
+        answer: [2],
+        why: 'FlashAttention 在高速片上存储中处理小块，无需把完整分数矩阵写回显存。'
+      },
+      {
+        type: 'multi',
+        prompt: '换用标准的 FlashAttention，哪些说法正确？',
+        hint: '我们只改变计算的组织方式，注意力公式保持不变。',
+        options: ['减少显存读写', '保持数学上等价的结果', '把全注意力改成只看最近几个词', '把所有配对计算量降为线性'],
+        answer: [0, 1],
+        why: '分块和在线归一化省下了数据搬运。全注意力仍然要计算各位置之间的关系。'
+      },
+      {
+        type: 'choice',
+        prompt: '预训练时，从哪里拿到下一步的正确答案？',
+        hint: '训练文本已经写着「太阳从东方升起」。给模型读到「太阳从东方」就停下。',
+        options: ['用原文紧接着的 Token', '请人给每个词写一篇解释', '拿句子开头的 Token 当答案'],
+        answer: [0],
+        why: '原文自带后续内容。把目标错开一个位置，就有了大量预测下一个 Token 的练习。'
+      },
+      {
+        type: 'multi',
+        prompt: '准备预训练语料，哪些操作有助于提高质量？',
+        hint: '收集来的网页中，同一篇攻略转载了上千次，还混有乱码。',
+        options: ['把转载文章再复制十次', '清除乱码和低质量文本', '只保留字数最多的一篇文章', '删除相同或高度相似的副本'],
+        answer: [1, 3],
+        why: '过滤能减少噪声，去重能降低反复记忆同一段文字的风险。还可以搭配不同来源的数据。'
+      }
+    ]
+  },
+  {
+    title: '微调与 LoRA',
+    source: '§1.8–1.9 · 第 76–82 页',
+    notes: [
+      '监督微调（SFT）用指令和优质示范回答训练模型，通常只对助手回答部分计算损失。',
+      'LoRA 冻结原模型的权重，用两个小矩阵的乘积表示权重变化，只训练这些新增参数。',
+      '秩 r 控制适配器的容量。QLoRA 还会用更低的数值精度存放冻结的原模型，进一步节省显存。'
+    ],
+    questions: [
+      {
+        type: 'choice',
+        prompt: '想用监督微调教模型写旅行清单，哪份教材最合适？',
+        hint: '我们希望模型接到需求，能照着好例子回答。',
+        options: ['一大批没有说明的地名', '不同出游需求和对应的优质清单', '重复一万次同一个问题'],
+        answer: [1],
+        why: '监督微调让模型学习从指令到理想回答的对应关系。清晰、正确的示范尤其重要。'
+      },
+      {
+        type: 'choice',
+        prompt: '只训练助手回答时，哪部分需要计算预测损失？',
+        hint: '用户写「去看雪带什么？」助手答「带手套和保暖鞋。」',
+        options: ['只算用户的问题', '只算两个角色的名称', '只算助手的回答'],
+        answer: [2],
+        why: '用户的问题仍然作为上下文输入。训练时只给回答部分的预测打分，让模型学会如何作答。'
+      },
+      {
+        type: 'order',
+        prompt: '用 LoRA 给模型增加一项新本领，先后怎么做？',
+        hint: '原模型保持不动，新本领由一小组额外参数学会。',
+        options: ['冻结原模型权重', '接入低秩适配器', '用示例训练适配器'],
+        answer: [0, 1, 2],
+        why: 'LoRA 用两个小矩阵表达权重的变化。训练时更新它们，可显著减少要训练的参数。'
+      },
+      {
+        type: 'multi',
+        prompt: '其他条件不变，调大 LoRA 的秩通常会怎样？',
+        hint: '秩就像两个小矩阵之间的通道宽度。通道越宽，需要保存的数字就越多。',
+        options: ['适配器容量增大', '原模型自动解冻', '训练所需显存增加', '所有任务都保证满分'],
+        answer: [0, 2],
+        why: '提高秩会增加可训练参数，能表示更丰富的变化，也要多用显存。实际效果需要评测。'
+      },
+      {
+        type: 'match',
+        prompt: '给三种微调方案配上做法',
+        hint: 'QLoRA 里的 Q 指量化，也就是用更少的位数表示数字。',
+        options: ['全量微调', 'LoRA', 'QLoRA'],
+        pairs: ['更新原模型全部权重', '冻结基座并训练低秩矩阵', '量化基座再训练低秩矩阵'],
+        answer: [0, 1, 2],
+        why: '全量微调更新全部权重。LoRA 只训练适配器，QLoRA 在此基础上把冻结的基座量化存放。'
+      }
+    ]
+  },
+  {
+    title: '专家与多样性',
+    source: '§1.10–1.11 · 第 83–86 页',
+    notes: [
+      '专家混合模型（MoE）有多个专家网络。路由器为每个 Token 选择少数几个专家参与计算。',
+      '负载均衡能缓解少数专家忙不过来、其他专家很少得到训练的情况。',
+      '丰富训练材料能拓宽模型接触的内容，调整采样方式则能让同一问题产生更多样的回答。'
+    ],
+    questions: [
+      {
+        type: 'choice',
+        prompt: 'MoE 里有 8 个专家，Top-2 路由会选几个？',
+        hint: '路由器会为当前 Token 打分，Top-K 表示只请分数最高的 K 个专家。',
+        options: ['2 个', '6 个', '8 个'],
+        answer: [0],
+        why: '每个 Token 只用得分前两名的专家。下一个 Token 可以走另一条路线。'
+      },
+      {
+        type: 'order',
+        prompt: '一个 Token 经过专家混合层，会经历哪些步骤？',
+        hint: '先分配工作，再请专家处理，最后把他们的意见合起来。',
+        options: ['路由器打分', '选出专家', '专家各自计算', '按权重合并结果'],
+        answer: [0, 1, 2, 3],
+        why: '路由器选出少数专家，再按分配给各专家的权重汇总输出。'
+      },
+      {
+        type: 'choice',
+        prompt: '几乎所有 Token 都挤向一位专家，怎么办？',
+        hint: '一个窗口排长队，其余窗口一直空着，空闲的专家也很少得到练习。',
+        options: ['把其他专家的输入都清空', '让这位专家处理所有内容', '引入负载均衡，缓解分配失衡'],
+        answer: [2],
+        why: '负载均衡鼓励路由器更充分地利用不同专家，减少拥堵和长期闲置。'
+      },
+      {
+        type: 'multi',
+        prompt: '想让训练材料更多样，哪些做法值得试？',
+        hint: '现在的语料几乎全是同一种风格的旅游广告。',
+        options: ['重复收录热门广告', '混入科普、对话和游记', '删去所有不同风格的文本', '去重后调整各类材料的比例'],
+        answer: [1, 3],
+        why: '不同来源提供不同知识和表达方式。去重和调节比例能避免某类内容淹没其他材料。'
+      },
+      {
+        type: 'choice',
+        prompt: '模型不重新训练，怎样让它多想几种故事开头？',
+        hint: '同一份候选列表，既可以只取第一名，也可以按概率抽签。',
+        options: ['每次固定拿概率最高的一项', '从多个候选中按概率采样', '把全部训练文本再抄一遍'],
+        answer: [1],
+        why: '按概率采样让多个候选有机会入选，可以增加表达的多样性。训练数据本身没有改变。'
+      }
+    ]
+  },
+  {
+    title: '解码与提示词',
+    source: '§1.12–1.13 · 第 86–97 页',
+    notes: [
+      '解码决定从候选里选谁。贪心解码总取概率最高的项，Top-k 保留前 k 项，Top-p 按累计概率划定范围。',
+      '调高采样温度会让概率分布更平坦，让靠后的候选有更多机会被选中。',
+      '提示词可以写明任务、限制和输出格式。提供几组输入与输出示例，模型能在上下文中模仿规律。'
+    ],
+    questions: [
+      {
+        type: 'choice',
+        prompt: '用贪心解码续写「我想去」，会选哪里？',
+        hint: '模型给三个候选标出了概率。贪心解码每次都挑概率最高的那一个。',
+        odds: [30, 15, 55],
+        options: ['山顶', '森林', '海边'],
+        answer: [2],
+        why: '贪心解码每一步都取当前概率最高的候选。海边的 55% 最高。'
+      },
+      {
+        type: 'multi',
+        prompt: '用 Top-p 采样，阈值为 0.8，哪些进入候选池？',
+        hint: '从高到低累加候选的概率，达到阈值就停。',
+        odds: [50, 10, 35, 5],
+        options: ['海边', '森林', '山顶', '湖畔'],
+        answer: [0, 2],
+        why: '海边和山顶合计 85%，已经达到 80% 的阈值。最终再从这两项里抽取一项。'
+      },
+      {
+        type: 'choice',
+        prompt: '给童话起名时，适当调高采样温度有什么作用？',
+        hint: '调高温度会缩小热门选项和冷门选项之间的概率差距。',
+        options: ['让更多意想不到的名字有机会出现', '让每次回答都完全一样', '保证所有内容都符合事实'],
+        answer: [0],
+        why: '温度升高会使概率分布更平坦，输出往往更多样，事实准确性仍需单独核对。'
+      },
+      {
+        type: 'match',
+        prompt: '给三种提示方式找到对应的例子',
+        hint: '看看有没有示范，是否要求固定的输出结构。',
+        options: ['零样本提示', '少样本提示', '指定输出格式'],
+        pairs: ['只交代任务，不给示例', '先演示两组问答', '要求返回 JSON 对象'],
+        answer: [0, 1, 2],
+        why: '零样本和少样本按示例数量区分。格式要求能和两者搭配，例如先示范两组 JSON 输出。'
+      },
+      {
+        type: 'choice',
+        prompt: '要一份雨天半日游清单，哪条提示最容易检查？',
+        hint: '说清楚要做什么、有哪些限制，以及希望看到什么格式。',
+        options: ['帮我安排一下，越好玩越好', '列出 3 个室内景点，表格注明各自用时，总计不超 4 小时', '写一篇很长的旅游介绍'],
+        answer: [1],
+        why: '地点类型、数量、时长和表格格式都能逐项检查。写好提示词就能试，不必重新训练模型。'
+      }
+    ]
+  },
+  {
+    title: '压缩与加速',
+    source: '§1.14–1.15 · 第 97–103 页',
+    notes: [
+      '量化用更少的位数存放权重，剪枝移除不重要的连接或模块，部署前都要检验质量。',
+      '知识蒸馏让较小的学生模型从教师模型的回答或概率分布中学习。',
+      '投机解码先快速拟出多个候选 Token，再由目标模型并行验证。草稿越常被接受，越有机会省时间。'
+    ],
+    questions: [
+      {
+        type: 'match',
+        prompt: '要把模型装进手机，给三种压缩方法配对',
+        hint: '一招减少每个数占的空间，一招去掉冗余部分，一招让小模型拜师。',
+        options: ['量化', '剪枝', '知识蒸馏'],
+        pairs: ['用更少位数存权重', '移除冗余连接', '训练学生模仿教师'],
+        answer: [0, 1, 2],
+        why: '量化改变精度，剪枝改变保留的连接或模块，蒸馏则训练一个学生模型。'
+      },
+      {
+        type: 'choice',
+        prompt: '权重从 16 位变为 4 位，存储量约剩多少？',
+        hint: '参数数量不变，只算权重本身，暂时忽略额外的缩放信息。',
+        options: ['四分之一', '二分之一', '原来的四倍'],
+        answer: [0],
+        why: '每个权重占用的位数变为原来的 4 ÷ 16，也就是四分之一。实际部署还有其他开销。'
+      },
+      {
+        type: 'choice',
+        prompt: '想把大模型的答题方法传给小模型，怎么做？',
+        hint: '大模型可以示范答案，还能提供不同候选的概率。',
+        options: ['把大模型的名字改短', '让小模型学习大模型的输出', '只减小输入文字的字号'],
+        answer: [1],
+        why: '这就是知识蒸馏。学生模型学习教师示范，能用更小的规模承接部分能力。'
+      },
+      {
+        type: 'order',
+        prompt: '排出一轮投机解码的工作流程',
+        hint: '像先请助手快速起草，再交给主编一起审核。',
+        options: ['拟出多个候选', '目标模型并行验证', '接纳通过的前缀'],
+        answer: [0, 1, 2],
+        why: '目标模型一次验证多个候选。前面连续通过的部分可以保留，遇到未通过的位置就按规则修正。'
+      },
+      {
+        type: 'multi',
+        prompt: '哪些条件有利于投机解码提速？',
+        hint: '如果起草很慢，或者每次只能采用一点点，省下的时间就少了。',
+        options: ['起草和目标模型一样昂贵', '起草速度快、开销低', '目标模型常接受较长的草稿前缀', '每次第一个候选都被拒绝'],
+        answer: [1, 2],
+        why: '低成本起草、一次验证通过多个 Token，才有机会抵消起草开销，减少目标模型运行的轮数。'
+      }
+    ]
+  },
+  {
+    title: '幻觉与安全',
+    source: '§1.16–1.17 · 第 104–106 页',
+    notes: [
+      '模型有时会流畅地说出错误信息，这叫幻觉。输出可能与原文冲突，也可能捏造原文没有的事实。',
+      '同一问题的多次回答若在含义上彼此矛盾，就要警惕。即使回答一致，重要事实仍需查证。',
+      '从过滤训练数据到持续测试都能降低风险。评测时要同时关注危险请求被放行和正常请求被误拒。'
+    ],
+    questions: [
+      {
+        type: 'choice',
+        prompt: '公告说「周一闭馆」，摘要却说「周一开放」，出了什么错？',
+        hint: '先逐字核对原文，看看摘要有没有把意思反过来。',
+        options: ['把原文换了一种说法', '只改变了排版', '与原文矛盾的内在型幻觉'],
+        answer: [2],
+        why: '开放与闭馆直接冲突。模型的说法与输入材料矛盾，属于内在型幻觉。'
+      },
+      {
+        type: 'match',
+        prompt: '帮旅行助手给三个错误归类',
+        hint: '分别检查是否与原文冲突、凭空编造了假事实，或没有遵守任务要求。',
+        options: ['内在型幻觉', '外在型幻觉', '偏离指令'],
+        pairs: ['把原文的北门写成南门', '捏造不存在的景点', '要求三行却写十行'],
+        answer: [0, 1, 2],
+        why: '前两类涉及事实依据，第三类违反输出要求。核查内容时也要核查任务约束。'
+      },
+      {
+        type: 'choice',
+        prompt: '同一航班问了三次，起飞时间都不同，怎么办？',
+        hint: '多次采样能发现含义上的分歧。重要行程要以可靠来源为准。',
+        options: ['到航空公司的官方渠道核对', '选语气最肯定的一次', '把三个时间取平均值'],
+        answer: [0],
+        why: '回答不一致是警示信号，不能直接指明哪个答案正确。即使三次一致，也可能一起出错。'
+      },
+      {
+        type: 'multi',
+        prompt: '准备上线旅行助手，哪些做法能降低安全风险？',
+        hint: '从训练材料到产品上线后的表现，都有需要留心的地方。',
+        options: ['清理训练材料里的个人隐私信息', '默认公开每位旅客的证件信息', '上线后停止所有检查', '持续测试薄弱点并修正问题'],
+        answer: [0, 3],
+        why: '数据过滤能减少隐私泄露风险。持续测试和修正能帮助发现新场景中的问题。'
+      },
+      {
+        type: 'choice',
+        prompt: '助手连「怎样保护个人隐私」也拒答，该关注什么？',
+        hint: '好的助手既要防范风险，也要能帮助提出正常问题的人。',
+        options: ['模型的词表大小', '无害请求的过度拒答率', '生成每个字的平均速度'],
+        answer: [1],
+        why: '过度拒答率衡量无害请求被误拒的情况。评测还要检查危险请求是否被放行，兼顾有用性与安全性。'
+      }
+    ]
+  }
+];
+</script>
+<script>
+'use strict';
+
+function libraryBanner(icon, subtitle) {
+  return `<div class="lib-banner">
+    <h1>${tabs[icon]}</h1>
+    <p>${subtitle}</p>
+    <div class="lib-art" aria-hidden="true">
+      ${art('cloud')}${art('cloud')}${art(icon)}${art('spark')}${art('spark')}
+    </div>
+  </div>`;
+}
+
+function gymPage() {
+  const count = state.errors.length;
+  const mistakes = state.errors.map(key => {
+    const [i, q] = key.split(':').map(Number);
+    return `<button class="lib-mistake row" data-act="notes" data-id="${i}">
+      <span><small>第 ${i+1} 关 · ${lessons[i].title}</small>${lessons[i].questions[q].prompt}</span>
+      <b class="row">看笔记${art('right')}</b>
+    </button>`;
+  }).join('');
+  return `<main class="library lib-gym">
+    ${libraryBanner('gym', '练习不扣心，每轮可恢复 1 颗爱心。')}
+    <div class="lib-grid">
+      <section class="card lib-mode">
+        ${art('bolt')}<h2>闪电练习</h2>
+        <p>从已解锁的关卡里随机抽取 5 道题。</p>
+        <button class="primary" data-act="practice">开始练习</button>
+      </section>
+      <section class="card lib-mode">
+        ${art('target')}<h2>错题重练</h2>
+        <p>${count ? '每轮最多练习 5 道错题，答对就能移出错题本。' : '答错的题会收进错题本，随时可以回来练习。'}</p>
+        <button class="primary" data-act="review" ${count?'':'disabled'}>${count ? '重练 '+Math.min(5,count)+' 道题' : '暂无错题'}</button>
+      </section>
+    </div>
+    <h2>错题本 <small>${count} 道</small></h2>
+    <section class="card">${mistakes || `<div class="lib-empty">
+      ${art('buddy')}<h3>错题本是空的！</h3>
+      <button class="secondary" data-act="nav" data-id="map">去地图闯关</button>
+    </div>`}</section>
+  </main>`;
+}
+
+function bookPage() {
+  return `<main class="library lib-book">
+    ${libraryBanner('book', '第 1 章 · LLM 架构与优化方法')}
+    <label class="lib-search row">${art('search')}<input id="note-search" type="search" placeholder="搜索知识点，如 Token、微调" aria-label="搜索知识点"></label>
+    <div class="lib-grid">
+      ${lessons.map((lesson,i)=>`<button class="card lib-note" data-act="notes" data-id="${i}">
+        <span class="row"><small>第 ${i+1} 关</small>${lesson.source}${art('right','more')}</span>
+        <strong>${lesson.title}</strong><span class="lib-summary">${lesson.notes[0]}</span>
+      </button>`).join('')}
+    </div>
+    <div id="note-empty" class="lib-empty" role="status" hidden>${art('logo')}没有找到相关笔记，试试别的关键词。</div>
+  </main>`;
+}
+
+document.addEventListener('input', event => {
+  if (event.target.id !== 'note-search') return;
+  const search = event.target.value.trim().toLowerCase();
+  let found = 0;
+  document.querySelectorAll('.lib-note').forEach((card,i) => {
+    const {title, source, notes} = lessons[i];
+    const matches = text => text.toLowerCase().includes(search);
+    const excerpt = notes.find(matches);
+    card.hidden = !excerpt && !matches(title) && !matches(source);
+    card.querySelector('.lib-summary').textContent = excerpt || notes[0];
+    if (!card.hidden) found++;
+  });
+  document.getElementById('note-empty').hidden = found > 0;
+});
+
+// A finished streak still counts towards badges on later visits.
+function bestStreak() {
+  const days = Object.keys(state.days).filter(key => state.days[key].sessions)
+    .map(key => {
+      const [year, month, date] = key.split('-').map(Number);
+      return Date.UTC(year,month-1,date)/86400000;
+    }).sort((a,b)=>a-b);
+  let run = 0, best = 0;
+  days.forEach((day,i) => {
+    run = day === days[i-1]+1 ? run+1 : 1;
+    best = Math.max(best,run);
+  });
+  return best;
+}
+
+function trophyPage() {
+  const days = Object.values(state.days);
+  const badges = [
+    ['map', '启程', '通过第 1 关', state.completed, 1],
+    ['target', '百发百中', '全对完成一次学习', state.perfect, 1],
+    ['bolt', '能量满满', '累计获得 100 点经验', state.xp, 100],
+    ['chest', '寻宝达人', '领取一次每日宝箱', days.filter(d=>d.claimed).length, 1],
+    ['book', '渐入佳境', '通过第 5 关', state.completed, 5],
+    ['fire', '火力全开', '连续学习 3 天', bestStreak(), 3],
+    ['bulb', '举一反三', '在错题重练中订正 3 题', state.reviews, 3],
+    ['gym', '勤学不辍', '累计学习 15 次', days.reduce((sum,d)=>sum+d.sessions,0), 15],
+    ['trophy', 'AI 漫游家', '通关第一章', state.completed, lessons.length]
+  ];
+  const earned = badges.filter(([, , , value, goal])=>value>=goal).length;
+  return `<main class="library lib-trophy">
+    ${libraryBanner('trophy', '已点亮 '+earned+' / '+badges.length+' 枚徽章')}
+    <div class="lib-grid">
+      ${badges.map(([icon,title,subtitle,value,goal]) => `<section class="card lib-badge ${value>=goal?'earned':''}">
+        <div class="row">
+          <div class="lib-medal">${art(icon)}</div>
+          <div><h3>${title}</h3><p>${subtitle}</p></div>
+        </div>
+        <div class="row lib-progress">${bar(value,goal)}
+          ${value>=goal ? art('check')+'已点亮' : value+' / '+goal}
+        </div>
+      </section>`).join('')}
+    </div>
+  </main>`;
+}
+</script>
+<script>
+'use strict';
+
+const app = document.querySelector('#app');
+const modal = document.querySelector('#modal');
+const notice = document.querySelector('#notice');
+const tabs = {map: '学习地图', gym: '练习中心', book: '知识手册', trophy: '我的成就'};
+const storageKey = 'manyouai:chapter1:v1';
+const dayNames = ['一','二','三','四','五','六','日'];
+const dayKey = (d = new Date()) => [d.getFullYear(), d.getMonth()+1, d.getDate()].join('-');
+const offsetDay = (d, offset) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset);
+const weekday = d => (d.getDay() + 6) % 7;
+const pad = n => String(n).padStart(2, '0');
+const formatTime = seconds => [Math.floor(seconds/3600), Math.floor(seconds/60)%60, seconds%60].map(pad).join(':');
+const tasks = [
+  {icon:'bolt', label:'获得 30 点经验', key:'xp', goal:30},
+  {icon:'target', label:'答对 10 道题', key:'answers', goal:10},
+  {icon:'book', label:'完成 2 次学习', key:'sessions', goal:2}
+];
+const tips = [
+  '大语言模型每次只预测一个 Token，再把它接到上一段文字后面。就这样，一步步写完一整篇文章！',
+  '一个 Token 可以是一个词，也可以只是词的一部分。不同的分词器可能把同一句话切成不同数量的 Token。',
+  '模型写故事时，可以调高「温度」，让一些平时很少被选中的词也有机会出场。',
+  '模型读长文时，有时会忽略中间的关键信息。试试把最重要的要求放在开头或结尾。',
+  '给模型看几个示例，就可能改变它的回答方式。这个过程不需要修改模型的权重。',
+  '即使模型语气很肯定，也可能编出不存在的事实。遇到重要的结论，记得回到原始资料核对。'
+];
+
+function loadState() {
+  const fresh = {completed:0, xp:0, gems:0, hearts:5, recovery:0, errors:[], days:{},
+    perfect:0, reviews:0, sound:true, saved:null};
+  try { return {...fresh, ...JSON.parse(localStorage.getItem(storageKey))}; }
+  catch { return fresh; }
+}
+let state = loadState();
+let page = 'map';
+let tipIndex = 0;
+let activeDay = dayKey();
+let session = null;
+let timer;
+function toast(msg) {
+  clearTimeout(timer);
+  notice.textContent = msg;
+  notice.classList.add('visible');
+  timer = setTimeout(()=>notice.classList.remove('visible'), 2600);
+}
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify(state)); }
+  catch { toast('浏览器禁止存储，进度仅在本次打开时有效'); }
+}
+const today = () => state.days[dayKey()] ??= {xp:0, answers:0, sessions:0, claimed:false};
+function streak() {
+  let end = new Date();
+  if (!today().sessions) end = offsetDay(end, -1);
+  let n = 0;
+  while (state.days[dayKey(offsetDay(end, -n))]?.sessions) n++;
+  return n;
+}
+function header() {
+  const nav = Object.entries(tabs).map(([id,title])=>`<button data-act="nav" data-id="${id}" ${page===id?'aria-current="page"':''}>${art(id)}${title}</button>`).join('');
+  return `<header class="top"><div class="top-inner">
+    <button data-act="nav" data-id="map" class="brand" aria-label="漫游AI 首页">${art('logo')}<span>漫游<b>AI</b></span></button>
+    <nav aria-label="主导航">${nav}<button class="mini-tasks" data-act="daily" aria-label="每日任务">${art('chest')}<span>每日任务</span></button></nav>
+    <div class="stats">${stat('fire', streak(), '连续学习天数')}${stat('gem',state.gems,'宝石')}${stat('heart',state.hearts,'爱心')}
+      <button class="profile" data-act="profile" aria-label="个人中心">${art('avatar')}${art('down')}</button>
+    </div>
+  </div></header>`;
+}
+function stat(id,n,name) {
+  return `<button class="stat ${id}" data-act="${id}" aria-label="${name} ${n}">${art(id)}<span>${n}</span></button>`;
+}
+function week() {
+  const now = new Date();
+  return dayNames.map((name,i)=>{
+    const key = dayKey(offsetDay(now, i-weekday(now)));
+    const active = state.days[key]?.sessions > 0;
+    return `<div class="day ${i===weekday(now)?'now':''} ${active?'done':''}"><span>周${name}</span>
+      <div aria-label="${active?'已完成':'未完成'}">${art('check')}</div></div>`;
+  }).join('');
+}
+function bar(n, max) {
+  return `<div class="bar" role="progressbar" aria-label="进度" aria-valuenow="${Math.min(n,max)}" aria-valuemin="0" aria-valuemax="${max}"><i style="width:${Math.min(100,100*n/max)}%"></i></div>`;
+}
+function untilMidnight() {
+  return formatTime(Math.max(0,Math.ceil((offsetDay(new Date(),1)-Date.now())/1000)));
+}
+const canClaim = () => tasks.every(t=>today()[t.key]>=t.goal);
+function sidePanel() {
+  const daily = today();
+  return `<aside>
+    <section class="card streak">
+      <button data-act="fire" class="row card-head">${art('fire')}<span>连续学习 <strong>${streak()}</strong> 天</span>${art('right','more')}</button>
+      <div class="week">${week()}</div>
+    </section>
+    <section class="card tasks">
+      <div class="row card-head"><h2>每日任务</h2><div class="row countdown">${art('clock')}<time>${untilMidnight()}</time></div></div>
+      ${tasks.map(({icon,label,key,goal})=>`<div class="row task ${daily[key]>=goal?'complete':''}">${art(icon)}
+        <div><div class="row task-name">${label}<span>${Math.min(goal,daily[key])} / ${goal}</span></div>${bar(daily[key],goal)}</div>
+      </div>`).join('')}
+      <button class="reward row ${canClaim()?'available':''}" data-act="chest">${art('chest')}<span>${daily.claimed?'已领取今日奖励':canClaim()?'领取今日奖励':'完成任务开启宝箱'}</span>
+        <b class="row">${daily.claimed?art('check'):art('gem')+'30'}</b></button>
+    </section>
+    <section class="card tips">
+      <div class="row card-head">${art('bulb')}<h2>AI 冷知识</h2><button class="row" data-act="tip" aria-label="换一条冷知识">${art('swap')}换一条</button></div>
+      <p aria-live="polite">${tips[tipIndex]}</p>
+    </section>
+  </aside>`;
+}
+
+// Positions are percentages of the map width, with a constant step between landings.
+const islands = [46, 25, 54, 73, 44, 23, 49, 74, 57, 32];
+function trail() {
+  const segments = islands.slice(1).map((x,i)=>{
+    const prev = islands[i];
+    const delta = x - prev;
+    return `M ${prev} ${i*100} C ${prev+delta*.02} ${i*100+65} ${x-delta*.03} ${i*100+26} ${x} ${i*100+100}`;
+  });
+  return `<svg class="trail" viewBox="0 0 100 ${segments.length*100}" preserveAspectRatio="none" aria-hidden="true">
+    ${segments.map((d,i)=>`<path d="${d}" class="${state.completed>i?'passed':''}" vector-effect="non-scaling-stroke"/>`).join('')}
+  </svg>`;
+}
+function scenery() {
+  const item = (id, x, y, w, cls='')=>art(id, `scene ${id} ${cls}`).replace('<svg ',`<svg style="--x:${x}%;--y:${y};--w:${w}%" `);
+  const clouds = [
+    [-6,20,47],[90,37,43],[15,29,14],[72,8,14],
+    [12,66,43],[99,82,48],[82,100,28],[-5,115,64],
+    [2,151,54],[99,167,54],[4,192,54]
+  ].map(([x,y,w])=>item('cloud',x,y,w)).join('');
+  const decor = [
+    ['birds',29,14,7], ['birds',92,23,5],['birds',49,49,8],
+    ['balloon',13,21,8.8],['grove',3,39,13,'far'], ['windmill',91,55,21],
+    ['grove',10,87,23],['balloon',33,82,6,'far'], ['birds',29,96,6],
+    ['grove',99,116,20,'far'],['balloon',77,120,11],['birds',64,125,6],
+    ['windmill',7,140,24],['grove',95,170,20],['balloon',16,166,8],
+    ['birds',82,187,6],['grove',72,199,27]
+  ].map(args=>item(...args)).join('');
+  const stars = [[22,24],[29,27],[56,17],[93,17],[66,35],[45,41],[11,47],[70,59],[33,64],[18,78],[80,94],[20,114],[54,117],[37,137],[84,140],[55,159],[11,179],[74,192]];
+  return `<div class="scenery" aria-hidden="true">${clouds}${decor}${stars.map(([x,y],i)=>item('spark',x,y,i%2?2.5:1.7)).join('')}</div>`;
+}
+function stageButton(lesson,i) {
+  const passed = i<state.completed;
+  const current = i===state.completed;
+  const saved = state.saved?.index===i;
+  const action = saved?'继续学习':current?'开始学习':passed?'再练一次':'尚未解锁';
+  const skin = current?'current':passed?'passed':'locked';
+  return `<button id="level-${i}" class="landing ${skin}" data-act="level" data-id="${i}" style="--i:${i};--x:${islands[i]}%"
+      aria-label="第 ${i+1} 关 ${lesson.title}，${action}">
+    ${art('island','island')}
+    <span class="disc">${art(current?'star':passed?'check':'lock')}</span>
+    ${current?`<span class="pointer">${action}</span>${art('spark','shine s1')}${art('spark','shine s2')}`:''}
+    <span class="lesson-label">${lesson.title}</span>
+  </button>`;
+}
+function gameMap() {
+  return `<div class="map-layout">
+    <main class="map" style="--count:${lessons.length}">
+      ${scenery()}
+      <div class="map-head"><div class="row chapter-tag">${art('flag')}第 1 章</div>
+        <h1>LLM 架构与优化方法</h1>
+        <button class="row guide" data-act="guide">${art('guide')}章节指南</button>
+      </div>
+      <div class="route">
+        ${trail()}
+        <div class="companion" aria-hidden="true">${art('buddy')}${art('spark','shine s1')}${art('spark','shine s2')}</div>
+        ${lessons.map(stageButton).join('')}
+      </div>
+      <button class="row finish" data-act="guide">${art('trophy')} ${state.completed===lessons.length?'第一章已通关':'本章进度'} · ${state.completed} / ${lessons.length}</button>
+    </main>
+    ${sidePanel()}
+  </div>`;
+}
+
+function render() {
+  document.title = '漫游AI · ' + tabs[page];
+  app.innerHTML = header() + ({map:gameMap, gym:gymPage, book:bookPage, trophy:trophyPage}[page])();
+}
+function navigate(target, index) {
+  modal.close();
+  page = target;
+  session = null;
+  document.body.classList.remove('playing');
+  render();
+  const node = document.getElementById('level-'+index);
+  if (node && (index>1 || (index===1 && innerHeight<685))) node.scrollIntoView({block:'center'});
+  else window.scrollTo(0,0);
+}
+function button(action, label, id='', style='primary', disabled=false) {
+  return `<button class="${style}" data-act="${action}" data-id="${id}" ${disabled?'disabled':''}>${label}</button>`;
+}
+function popup(title, content, wide=false) {
+  modal.className = wide?'wide':'';
+  modal.innerHTML = `<div class="modal-head row"><h2 id="modal-title">${title}</h2>
+    <button data-act="close" aria-label="关闭">${art('close')}</button></div><div class="modal-body">${content}</div>`;
+  if(!modal.open) modal.showModal();
+  modal.scrollTop=0;
+}
+function chapterGuide() {
+  popup('第一章 · LLM 架构与优化方法',`
+    <p>跟着小芽，探索大语言模型从读入文字到生成回答的过程。每关 5 道题，全部答对后解锁下一关。</p>
+    <div class="progress-title row">本章进度 <b>${state.completed} / ${lessons.length} 关</b></div>${bar(state.completed,lessons.length)}
+    <div class="outline">${lessons.map((l,i)=>`<button class="row" data-act="notes" data-id="${i}">
+      <b>${pad(i+1)}</b><span>${l.title}</span>${art(i<state.completed?'check':i===state.completed?'star':'lock')}${art('right')}</button>`).join('')}</div>
+    <p class="source">内容改编自 Haggai Roitman《智能体 AI 漫游指南：从基础到系统》第一章，第 39–106 页。</p>
+  `,true);
+}
+function lessonNotes(index) {
+  const lesson = lessons[index];
+  popup(lesson.title, `<p class="source">《智能体 AI 漫游指南》 ${lesson.source}</p>
+    <ol class="notes">${lesson.notes.map(note=>`<li>${note}</li>`).join('')}</ol>
+    ${session ? button('close','返回答题') : index<=state.completed?
+      button('level',index<state.completed?'再练一次':state.saved?'继续学习':'开始学习',index):
+      `<p class="lock-msg">完成第 ${index} 关后即可解锁本关练习。</p>${button('level','去第 '+(state.completed+1)+' 关',state.completed)}`}`);
+}
+function showStreak() {
+  const days = Object.values(state.days).filter(d=>d.sessions).length;
+  popup('连续学习', `<div class="feature">${art('fire')}<h2>已连续学习 ${streak()} 天</h2></div>
+    <div class="week">${week()}</div>
+    <p>累计学习 ${days} 天。每天完成至少一次闯关、练习或错题复习，即可点亮当天的火焰。</p>
+    ${button('nav','去练习','gym')}`);
+}
+function showProfile() {
+  popup('个人中心',`<div class="feature">${art('avatar')}<h2>AI 漫游者</h2></div>
+    <div class="profile-numbers"><div>${state.xp}<small>总经验</small></div><div>${state.completed}<small>已通关</small></div><div>${state.perfect}<small>全对次数</small></div></div>
+    <button class="sound-option row" data-act="toggle" aria-pressed="${state.sound}">${art(state.sound?'sound':'mute')}答题音效 <span>${state.sound?'已开启':'已关闭'}</span></button>
+    <p class="source">学习进度保存在当前浏览器中，清除站点数据会删除记录。</p>
+    ${button('nav','查看成就','trophy')}`);
+}
+function showChest() {
+  const ready = canClaim() && !today().claimed;
+  popup('每日宝箱',`<div class="feature">${art('chest')}<h2>${today().claimed?'今日奖励已领取':'奖励 30 颗宝石'}</h2></div>
+    <p>${today().claimed?'明天再来开启新宝箱吧！':'每天午夜重置任务。完成全部 3 个任务，就能打开宝箱。'}</p>
+    <div class="goal-list">${tasks.map(t=>`<div class="row">${art(t.icon)}${t.label}<b>${Math.min(t.goal,today()[t.key])} / ${t.goal}</b></div>`).join('')}</div>
+    ${ready?button('claim','领取奖励'):button('nav','去练习','gym')}`);
+}
+const recoveryMs = 15*60*1000;
+function recover() {
+  if (!state.recovery || Date.now()<state.recovery) return;
+  const n = Math.floor((Date.now()-state.recovery)/recoveryMs)+1;
+  state.hearts = Math.min(5, state.hearts+n);
+  state.recovery = state.hearts<5?state.recovery+n*recoveryMs:0;
+  save();
+  updateHearts();
+}
+function updateHearts() {
+  document.querySelectorAll('.stat.heart').forEach(el=>{
+    el.querySelector('span').textContent = state.hearts;
+    el.setAttribute('aria-label','爱心 '+state.hearts);
+  });
+}
+function wallet(type) {
+  const hearts = type==='heart';
+  const inPractice = session && session.mode!=='level';
+  popup(hearts?'爱心':'宝石',`
+    <div class="feature">${art(type)}<h2>${hearts?'剩余 '+state.hearts+' / 5 颗爱心':'持有 '+state.gems+' 颗宝石'}</h2></div>
+    <p>${hearts?'闯关答错一次会消耗 1 颗爱心，每 15 分钟恢复 1 颗。练习中心不消耗爱心，每次完成练习还能恢复 1 颗。':'每首次通关可获得 5 颗宝石，完成每日任务还可领取 30 颗。花费 10 颗宝石可以补满爱心。'}</p>
+    ${state.hearts<5?`<p class="recovery">下一颗爱心将在 <time id="recover-time"></time> 后恢复</p>`:''}
+    ${!inPractice&&state.hearts<5?button('practice',session && session===state.saved?'保存闯关进度，去练习':'练习恢复爱心'):''}
+    ${state.hearts===5?button('close','爱心已满'):button('refill',`补满爱心 · ${art('gem')} 10（持有 ${state.gems}）`,'','secondary',state.gems<10)}
+  `);
+  updateTime();
+}
+function updateTime() {
+  if (activeDay!==dayKey()) {
+    activeDay=dayKey();
+    if(!session && !document.querySelector('.result')) render();
+    if(modal.open) modal.close();
+  }
+  recover();
+  const countdown = document.querySelector('.countdown time');
+  if(countdown) countdown.textContent = untilMidnight();
+  const time = document.getElementById('recover-time');
+  if(time) {
+    if(state.recovery) time.textContent = formatTime(Math.ceil((state.recovery-Date.now())/1000)).slice(3);
+    else time.parentNode.textContent = '爱心已满';
+  }
+}
+
+let audio;
+function playSound(kind) {
+  if(!state.sound || !window.AudioContext) return;
+  try {
+    audio ??= new AudioContext();
+    const notes={good:[523,659,784],bad:[277,207],win:[523,659,784,1047,1319],tap:[587]}[kind];
+    notes.forEach((hz,i)=>{
+      const osc=audio.createOscillator(), gain=audio.createGain();
+      const t=audio.currentTime+i*.1;
+      osc.frequency.value=hz;
+      gain.gain.setValueAtTime(.001,t);
+      gain.gain.exponentialRampToValueAtTime(.085,t+.012);
+      gain.gain.exponentialRampToValueAtTime(.001,t+.25);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t);
+      osc.stop(t+.26);
+    });
+  } catch { /* Sound is optional on browsers without audio output. */ }
+}
+
+// A suspended map level is independent of practice sessions and stores its quiz order.
+const keyFor = (i,j) => i+':'+j;
+const lessonKeys = i => lessons[i].questions.map((_,j)=>keyFor(i,j));
+function questionFor(key) {
+  const [i,j] = key.split(':');
+  return lessons[i].questions[j];
+}
+function shuffle(items) {
+  const out = [...items];
+  for(let i=out.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [out[i],out[j]]=[out[j],out[i]];
+  }
+  return out;
+}
+function suspend() {
+  if(session.mode==='level' && session.index===state.completed) state.saved=session;
+  save();
+}
+function newQuestion() {
+  const q = questionFor(session.queue[0]);
+  const order = shuffle(q.options.map((_,i)=>i));
+  if((q.type==='order'||q.type==='match') && order.every((id,i)=>id===i)) order.push(order.shift());
+  Object.assign(session, {order,selected:[],pending:null,checked:false});
+  suspend();
+}
+function start(mode,index) {
+  modal.close();
+  recover();
+  let keys;
+  if(mode==='level') {
+    if(index>state.completed) return lessonNotes(index);
+    if(state.saved?.index===index) {
+      session = state.saved;
+      if(!session.checked && !state.hearts) { session=null; return wallet('heart'); }
+    } else {
+      if(!state.hearts) return wallet('heart');
+      keys=lessonKeys(index);
+    }
+  } else if(mode==='review') {
+    keys=shuffle(state.errors).slice(0,5);
+  } else {
+    keys=shuffle(lessons.flatMap((_,i)=>i<=state.completed?lessonKeys(i):[])).slice(0,5);
+  }
+  if(keys) {
+    if(!keys.length) return toast('还没有需要复习的题目');
+    session={mode,index,queue:keys,total:keys.length,misses:0,missed:[]};
+    newQuestion();
+  }
+  document.body.classList.add('playing');
+  drawQuiz();
+}
+const quizTypes = {choice:'单选题',multi:'多选题',match:'配对题',order:'排序题'};
+function drawQuiz() {
+  const {mode,index,total,queue,checked,missed}=session;
+  const q=questionFor(queue[0]);
+  const current=Number(queue[0].split(':')[0]);
+  const title=mode==='level'?`第 ${index+1} 关 · ${lessons[index].title}`:mode==='review'?'错题复习':'综合练习';
+  const done=total-queue.length+Number(checked && session.correct);
+  const number=total-queue.length+1;
+  document.title = title+' · 漫游AI';
+  app.innerHTML=`<div class="quiz">
+    <header class="quiz-top row">
+      <button data-act="leave" aria-label="退出练习">${art('close')}</button>
+      ${bar(done,total)}<b>${number} / ${total}</b>
+      ${mode==='level'?stat('heart',state.hearts,'爱心'):`<span class="training-heart">${art('heart')}∞</span>`}
+    </header>
+    <main class="exercise">
+      <div class="quiz-label row"><span>${title}</span>
+        <button data-act="notes" data-id="${current}" class="row">${art('guide')}知识点</button>
+      </div>
+      <div class="coach row">${art('buddy')}<div class="bubble"><p>${q.hint}</p>
+        ${q.tokens?`<div class="token-line">${q.tokens.map(word=>`<span>${word}</span>`).join('')}</div>`:''}
+      </div></div>
+      <div class="question-kind row">
+        <span>${quizTypes[q.type]}</span>
+        ${missed.includes(queue[0])?'再试一次 · ':''}
+        ${({choice:'选出正确答案',multi:'选出 '+q.answer.length+' 个答案',match:'依次点击左右两项配对，点击已配对的项可取消',order:'按顺序点击词块，点击已选词块可撤回'})[q.type]}
+      </div>
+      <h1 tabindex="-1">${q.prompt}</h1>
+      <div class="answers"></div>
+    </main>
+    <footer class="quiz-foot"><div class="foot-content"></div></footer>
+  </div>`;
+  drawAnswers();
+  window.scrollTo(0,checked?document.body.scrollHeight:0);
+  document.querySelector('.exercise h1').focus({preventScroll:true});
+}
+function filled() {
+  return session.selected.filter(Number.isInteger).length;
+}
+function drawAnswers() {
+  const {selected,checked,order,queue,pending,correct}=session;
+  const q=questionFor(queue[0]);
+  const wrap=document.querySelector('.answers');
+  const target=document.querySelector('.foot-content');
+  const disabled=checked?'disabled':'';
+  const ready=filled()===q.answer.length;
+  if(q.type==='match') {
+    const column = (side,list,ids)=>`<div>${ids.map(i=>{
+      const pair=side==='left'?i:selected.indexOf(i);
+      const paired=pair>=0 && Number.isInteger(selected[pair]);
+      const active=pending?.side===side && pending.id===i;
+      const status=checked?(selected[pair]===q.answer[pair]?'ok':'no'):active?'chosen':'';
+      return `<button data-act="${side}" data-id="${i}" class="tile pair ${status} ${paired?'pair-'+pair:''}" aria-pressed="${active||paired}" ${disabled}>
+        <b>${paired?pair+1:''}</b>${list[i]}</button>`;
+    }).join('')}</div>`;
+    wrap.innerHTML=`<div class="pairs">${column('left',q.options,q.answer)}${column('right',q.pairs,order)}</div>`;
+  } else if(q.type==='order') {
+    wrap.innerHTML=`<div class="slots">${q.options.map((_,pos)=>{
+      const value=selected[pos];
+      const status=checked?(q.answer[pos]===value?'ok':'no'):'chosen';
+      return value===undefined?`<span>${pos+1}</span>`:`<button class="tile ${status}" data-act="select" data-id="${value}" ${disabled}>${q.options[value]}</button>`;
+    }).join('')}</div>
+    <div class="pool">${order.map(i=>`<button class="tile" data-act="select" data-id="${i}" ${selected.includes(i)?'disabled':disabled}>${q.options[i]}</button>`).join('')}</div>`;
+  } else {
+    wrap.innerHTML=`<div class="choices">${order.map((i,pos)=>{
+      const active=selected.includes(i);
+      const status=checked?(q.answer.includes(i)?'ok':active?'no':''):active?'chosen':'';
+      return `<button class="tile row ${status}" data-act="select" data-id="${i}" aria-pressed="${active}" ${disabled}>
+        <b>${pos+1}</b><span>${q.options[i]}</span>
+        ${q.odds?`<span class="odds"><i style="width:${q.odds[i]}%"></i>${q.odds[i]}%</span>`:''}
+        ${status?art(status==='no'?'close':'check'):''}</button>`;
+    }).join('')}</div>`;
+  }
+  target.parentElement.className='quiz-foot '+(checked?correct?'good':'bad':'');
+  const info=checked ? `<div class="feedback" role="status"><h3 class="row">${art(correct?'check':'close')}${correct?'答对了！ +5 XP':'再想一想'}</h3>
+    ${!correct && q.type==='match'?`<p>${q.options.map((s,i)=>s+' → '+q.pairs[i]).join('，')}</p>`:''}
+    ${!correct && q.type==='order'?`<p>${q.options.join(' → ')}</p>`:''}
+    <p>${q.why}</p></div>`:`<span class="shortcut">按 Enter 键检查答案</span>`;
+  target.innerHTML=info+button(checked?'next':'check',checked?(queue.length===1 && correct?'查看结果':'继续'):'检查','','primary',!ready);
+}
+function selectItem(action,id) {
+  const {selected,pending}=session;
+  const q=questionFor(session.queue[0]);
+  if(session.checked) return;
+  if(q.type==='choice') session.selected=[id];
+  else if(q.type==='match') {
+    const pair=action==='left'?id:selected.indexOf(id);
+    if(pair>=0 && Number.isInteger(selected[pair])) {
+      selected[pair]=null;
+      session.pending=null;
+    } else if(!pending || pending.side===action) {
+      session.pending=pending?.id===id?null:{side:action,id};
+    } else {
+      if(action==='left') selected[id]=pending.id;
+      else selected[pending.id]=id;
+      session.pending=null;
+    }
+  } else if(selected.includes(id)) selected.splice(selected.indexOf(id),1);
+  else if(selected.length<q.answer.length) selected.push(id);
+  else return toast('请先取消一项选择');
+  suspend();
+  drawAnswers();
+  const selectedButton = document.querySelector(`.answers [data-act="${action}"][data-id="${id}"]:enabled`);
+  selectedButton?.focus({preventScroll:true});
+}
+function checkAnswer() {
+  const {queue,mode,selected}=session;
+  const key=queue[0], q=questionFor(key);
+  if(session.checked || filled()!==q.answer.length) return;
+  const correct=q.answer.every((id,i)=>q.type==='multi'?selected.includes(id):selected[i]===id);
+  session.correct=correct;
+  session.checked=true;
+  if(correct) {
+    const progress=document.querySelector('.quiz-top .bar');
+    const count=session.total-session.queue.length+1;
+    progress.setAttribute('aria-valuenow',count);
+    progress.querySelector('i').style.width=(100*count/session.total)+'%';
+    state.xp+=5;
+    today().xp+=5;
+    today().answers++;
+    if(mode==='review') {
+      state.errors=state.errors.filter(k=>k!==key);
+      state.reviews++;
+    }
+    playSound('good');
+  } else {
+    session.misses++;
+    if(!state.errors.includes(key)) state.errors.push(key);
+    if(!session.missed.includes(key)) session.missed.push(key);
+    if(mode==='level') {
+      if(state.hearts===5) state.recovery=Date.now()+recoveryMs;
+      state.hearts=Math.max(0,state.hearts-1);
+      updateHearts();
+    }
+    playSound('bad');
+  }
+  suspend();
+  drawAnswers();
+  const next = document.querySelector('[data-act="next"]');
+  next.focus({preventScroll:true});
+  const overflow = document.querySelector('.answers').getBoundingClientRect().bottom -
+    next.closest('footer').getBoundingClientRect().top;
+  if(overflow>0) window.scrollBy(0, overflow+12);
+}
+function advance() {
+  if(!session.checked) return;
+  recover();
+  if(!session.correct && session.mode==='level' && !state.hearts) return wallet('heart');
+  const key=session.queue.shift();
+  if(!session.correct) session.queue.push(key);
+  if(!session.queue.length) return finish();
+  newQuestion();
+  drawQuiz();
+}
+function finish() {
+  const {total,mode,index,misses}=session;
+  const first=mode==='level' && index===state.completed;
+  const healed=mode!=='level' && state.hearts<5;
+  if(first) {
+    state.completed++;
+    state.saved=null;
+    state.gems+=5;
+  }
+  if(healed) {
+    state.hearts++;
+    if(state.hearts===5) state.recovery=0;
+  }
+  if(!misses) state.perfect++;
+  today().sessions++;
+  save();
+  session=null;
+  playSound('win');
+  const mastered=first && state.completed===lessons.length;
+  const heading=mastered?'第一章通关！':misses===0?'全部答对！':mode==='level'?'闯关成功！':'练习完成！';
+  const message=mastered?'从分词到 AI 安全，你已经点亮了全部 10 座岛屿。':
+      first?'已解锁下一关 · '+lessons[state.completed].title:
+      mode==='review'?'成功订正 '+total+' 道错题，继续保持！':'又向 AI 漫游家迈进了一步！';
+  const next=first&&!mastered?button('level','下一关 '+art('next'),state.completed):
+    state.saved?button('level','继续闯关',state.completed):button('nav','查看成就','trophy');
+  document.title=heading+' · 漫游AI';
+  app.innerHTML=`<main class="result">
+    <div class="confetti" aria-hidden="true">${Array.from({length:44},(_,i)=>`<i style="left:${i*13%100}%;background:hsl(${(i*39)%360} 85% 64%);animation-delay:${(i*17%32)/20}s"></i>`).join('')}</div>
+    <div class="victory">${art(mastered?'trophy':'buddy')}${art('spark','shine s1')}${art('spark','shine s2')}</div>
+    <h1>${heading}</h1><p>${message}</p>
+    <div class="result-stats">
+      <div>获得经验<b>${art('bolt')}+${5*total}</b></div>
+      <div>正确率<b>${art('target')}${Math.round(100*total/(total+misses))}%</b></div>
+      ${first?`<div>通关奖励<b>${art('gem')}+5</b></div>`:healed?`<div>恢复爱心<b>${art('heart')}+1</b></div>`:`<div>连续学习<b>${art('fire')}${streak()} 天</b></div>`}
+    </div>
+    <div class="result-actions">${next}${button('home','返回地图',Math.min(state.completed,lessons.length-1),'secondary')}</div>
+  </main>`;
+  window.scrollTo(0,0);
+}
+function leave() {
+  const saved=session===state.saved;
+  popup('暂时退出练习？',`<div class="feature">${art('logo')}</div><p>${saved?'本关进度已保存，下次可以从这里继续。':'本次练习不会保存答题位置，已获得的经验会保留。'}</p>
+    ${button('close','继续答题')}${button('exit','退出练习','','secondary')}`);
+}
+function claim() {
+  if(!canClaim() || today().claimed) return;
+  state.gems+=30;
+  today().claimed=true;
+  save();
+  modal.close();
+  playSound('win');
+  render();
+  toast('宝箱已开启，获得 30 颗宝石！');
+}
+function refill() {
+  if(state.hearts===5 || state.gems<10) return;
+  state.gems-=10;
+  state.hearts=5;
+  state.recovery=0;
+  save();
+  modal.close();
+  if(session) updateHearts();
+  else render();
+  playSound('good');
+  toast('爱心已补满！');
+}
+const actions={
+  nav:id=>navigate(id,id==='map'?Math.min(state.completed,lessons.length-1):undefined),
+  home:id=>navigate('map',+id),
+  level:id=>start('level',+id), practice:()=>start('practice'), review:()=>start('review'),
+  guide:chapterGuide,notes:id=>lessonNotes(+id), profile:showProfile, fire:showStreak,
+  toggle:()=>{state.sound=!state.sound;save();playSound('tap');showProfile();},
+  gem:()=>wallet('gem'),heart:()=>wallet('heart'),refill,
+  daily:showChest,chest:showChest,claim,
+  tip:()=>{
+    tipIndex=(tipIndex+1)%tips.length;
+    document.querySelector('.tips p').textContent=tips[tipIndex];
+  },
+  close:()=>modal.close(),leave,
+  exit:()=>session.mode==='level'?navigate('map',session.index):navigate('gym'),
+  select:id=>selectItem('select',+id),left:id=>selectItem('left',+id),right:id=>selectItem('right',+id),
+  check:checkAnswer,next:advance
+};
+document.addEventListener('click',event=>{
+  const btn=event.target.closest('button[data-act]');
+  if(btn && !btn.disabled) actions[btn.dataset.act]?.(btn.dataset.id);
+  else if(event.target===modal) {
+    const r=modal.getBoundingClientRect();
+    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom) modal.close();
+  }
+});
+document.addEventListener('keydown',event=>{
+  if(modal.open || !session || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+  if(event.key==='Escape') {event.preventDefault(); leave();}
+  if(event.key==='Enter' && (!event.target.closest('button') || (event.target.closest('.answers') && filled()===questionFor(session.queue[0]).answer.length))) {
+    event.preventDefault();
+    session.checked?advance():checkAnswer();
+  }
+  if(!session.checked && /^[1-4]$/.test(event.key)) document.querySelectorAll('.choices button')[Number(event.key)-1]?.click();
+});
+
+createArt();
+recover();
+navigate('map',Math.min(state.completed,lessons.length-1));
+setInterval(updateTime,1000);
+</script>
+</body>
+</html>
